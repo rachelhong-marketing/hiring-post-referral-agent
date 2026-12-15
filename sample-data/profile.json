@@ -1,0 +1,13 @@
+{
+ "note": "Made-up student. Every fact the drafts use comes from this file. Numbers in a draft must appear here.",
+ "name": "Jamie Student",
+ "years": "6",
+ "focus": "B2B demand generation and marketing analytics",
+ "target_titles": ["demand generation manager", "marketing operations manager", "marketing analyst"],
+ "skills": ["demand generation", "hubspot", "salesforce", "google analytics", "sql", "a/b testing", "paid media", "lead scoring", "reporting"],
+ "achievements": [
+  "I rebuilt lead scoring in HubSpot and Salesforce, which cut the time from lead to sales follow-up by 30%.",
+  "I ran paid media and email programs for a software company and reported full-funnel results every month.",
+  "I built a weekly pipeline report in SQL and Tableau that the sales team used in their forecast meeting."
+ ]
+}

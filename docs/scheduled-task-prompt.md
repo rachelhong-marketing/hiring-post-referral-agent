@@ -1,0 +1,7 @@
+# Scheduled task prompt
+
+Copy this into a scheduled task in Claude (once a day, for example 8:30 on weekdays). The computer must be on and Chrome signed in to LinkedIn for it to run.
+
+```text
+Run the hiring-post-scout skill for my job search. Use my visible Chrome window. Read only: never send anything, never click Connect, Message, Like or Apply. Stay inside the daily limits in rules/rules.json. If LinkedIn shows a CAPTCHA, a verification screen or any warning, stop and tell me. Files are in <your folder>/hiring-post-referral-agent, with my profile.json, resume.txt and master.csv in <your private folder>. When you are done, show me the digest.
+```

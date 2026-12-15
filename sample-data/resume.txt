@@ -1,0 +1,12 @@
+Jamie Student
+Marketing operations and demand generation, 6 years
+
+Experience
+Demand Generation Manager, Northbeam Software (made up), 2022 to present
+Run paid media, email and webinar programs. Built lead scoring in HubSpot and Salesforce. Reported funnel results monthly using SQL and Tableau. A/B tested landing pages and emails.
+
+Marketing Analyst, Alder Retail (made up), 2019 to 2022
+Built reports in Google Analytics and Excel. Managed campaign tracking and attribution. Supported paid search and paid social.
+
+Skills
+HubSpot, Salesforce, Google Analytics, SQL, Tableau, Excel, Google Ads, LinkedIn Ads, A/B testing, lead scoring

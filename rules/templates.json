@@ -1,0 +1,12 @@
+{
+ "connection_note": {
+  "recruiter": "Hi {first}, I saw your post about the {role} role at {company}. I have {years} years in {focus} and am applying. Would be glad to connect.",
+  "hiring_manager": "Hi {first}, your post about the {role} role caught my eye. I bring {years} years in {focus} and am applying. Would value connecting.",
+  "other": "Hi {first}, I saw your post about the {role} role at {company}. I work in {focus} and am applying. Glad to connect."
+ },
+ "referral_pitch": {
+  "recruiter": "Hi {first}, thanks for connecting. I'm applying for the {role} role at {company} and think I'm a strong fit. I have {years} years in {focus}. {proof} If it is helpful, I can send my resume or answer any questions. I would be grateful if you could pass my application along or point me to the right person. Thanks, {name}",
+  "hiring_manager": "Hi {first}, thanks for connecting. I'm applying for the {role} role at {company}. I have {years} years in {focus}. {proof} I'd be glad to share how that fits what your team needs. If you have a few minutes for a quick call, or can look at my application, I would really appreciate it. Thanks, {name}",
+  "other": "Hi {first}, thanks for connecting. I'm applying for the {role} role at {company}. I have {years} years in {focus}. {proof} If you know who is hiring for it, I would be grateful for an introduction. Thanks, {name}"
+ }
+}

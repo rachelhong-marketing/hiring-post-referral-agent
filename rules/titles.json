@@ -1,0 +1,9 @@
+{
+ "note": "Search terms by track. Edit to match the student's target roles. Broad words are used to match posts, not to search.",
+ "groups": {
+  "b2c": ["growth marketing", "user growth", "user acquisition", "e-commerce", "performance marketing", "paid media", "digital media", "media planning", "retail media", "programmatic advertising", "CRM marketing"],
+  "general": ["SEO", "SEM", "paid media", "paid search", "digital marketing", "program management", "marketing campaign management", "integrated marketing", "marketing program coordinator", "digital analyst", "marketing analyst", "social media marketing", "influencer marketing", "project coordinator", "paid social", "creative coordinator", "digital marketing coordinator", "marketing coordinator", "marketing specialist", "marketing associate", "marketing assistant", "conversion rate optimization", "CRO", "marketing technology", "marketing automation", "campaign management"],
+  "b2b": ["B2B marketing", "ABM", "account-based marketing", "field marketing", "demand generation", "growth marketing", "performance marketing", "paid media", "marketing operations", "campaign operations", "marketing technology", "marketing campaigns", "business analyst", "business intelligence analyst", "sales analyst", "data analyst", "business performance analyst", "reporting and insights", "revenue analyst", "marketing operations analyst"]
+ },
+ "broad_words": ["marketing", "web", "website", "trader"]
+}

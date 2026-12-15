@@ -1,0 +1,94 @@
+# Hiring Post Scout
+
+Find the people who are hiring right now, and write a short, honest first message to each one.
+
+Hiring managers and recruiters often post on LinkedIn when a role opens. A person who reaches out to them quickly, with a clear match to the job, has a better chance of a referral than a person who only applies online. This tool does the daily searching and matching so a job seeker can spend their time on the messages that count.
+
+It is a small Python tool plus a Claude skill. The skill reads LinkedIn in the job seeker's own visible Chrome window, like a person would. The Python tool checks the posts, matches them to a resume, scores the fit, and drafts a connection note and a referral pitch for each one. **It never sends anything.** The person reads every draft, edits it and sends it.
+
+All sample data is made up. Python 3 only, no packages to install.
+
+## Read this first: the LinkedIn risk
+
+LinkedIn's terms ban bots and automated viewing, even on your own account. Heavy or robotic use can get an account restricted, and a restricted account hurts a job search. The limits below lower the risk. They do not remove it. Use it on your own account only if you accept that.
+
+| Limit | Default |
+|---|---|
+| Read-only: never sends, connects, comments, likes or applies | Always |
+| Runs in your own visible Chrome window, not a hidden browser | Always |
+| Searches a day | 5 |
+| Posts saved a day | 15 |
+| Pause between pages | 8 seconds |
+| Opens the poster's profile | Never |
+| Stops at any CAPTCHA, verification or warning | Always, and does not retry that day |
+
+If you would rather not use LinkedIn this way, use the manual path: run the search links yourself, paste each post into the posts file, and run the same tool.
+
+## What it does each day
+
+1. **Searches.** It writes five LinkedIn post searches from your target titles, such as "we're hiring" with "demand generation" and "United States". The list rotates so a week covers different roles.
+2. **Reads the posts.** The Claude skill opens each search in your visible Chrome window and saves the real hiring posts written by a recruiter, HR person or hiring manager.
+3. **Filters.** It drops reposts, congratulations posts, staffing agencies, roles outside the US, and posts that are not hiring posts.
+4. **Matches.** It scores each post against your resume out of 100: your skills and tools against the ones the post names (50 points), the role against your target titles (30), and the years the post asks for against yours (20). It lists the tools the post names that are not on your resume, as gaps.
+5. **Drafts.** For each good fit it writes a connection note and, for after they accept, a short referral pitch. Every fact comes from your `profile.json`. A number that is not in your profile fails the check.
+6. **Tracks.** New posts go into one master sheet (a CSV that opens in Excel) and a daily digest. Hiring managers are listed first, then recruiters. Your status columns are never overwritten.
+
+Example: [daily digest](docs/example-digest.md), [master sheet](docs/example-master-sheet.csv).
+
+## What you give it
+
+| File | What it is |
+|---|---|
+| `profile.json` | Your name, years of experience, focus, target titles, skills, and three to five true achievements with your real numbers. Drafts use only this |
+| `resume.txt` | Your resume as plain text, used to match skills |
+| `posts-today.csv` | Written by the skill each day: post link, poster name and title, company, post text, date, location, repost or not |
+| `master.csv` | Your running sheet. Created on the first run |
+| `rules/` | Your search terms (`titles.json`), limits and scoring (`rules.json`), and message templates (`templates.json`) |
+
+Keep `profile.json`, `resume.txt` and `master.csv` in a private folder on your own computer. Do not put them in a public repo.
+
+## How the messages are written
+
+- **Connection note** (short, within the limit in `rules.json`): who you are, the role, your years and focus, and that you are applying. LinkedIn changes the note length and how many notes a free account can send a month, so check the current limits.
+- **Referral pitch** (after they accept): the role, your years and focus, your most relevant achievement for that post, and a polite ask to look at your application or point you to the right person.
+- **Apply first.** The pitch says you are applying, so it should be true.
+- It never says "I saw you viewed" or "I've been following you". Mentioning the person's own hiring post is fine. They posted it to be seen.
+
+## Set it up
+
+1. Copy `sample-data/profile.json` to a private folder and fill in your real facts. Save your resume as `resume.txt` next to it.
+2. Edit `rules/titles.json` so the search terms match the roles you want.
+3. Install Claude with the Claude in Chrome extension, and sign in to LinkedIn in Chrome.
+4. Ask Claude to run the **hiring-post-scout** skill (`.claude/skills/hiring-post-scout/SKILL.md`), or set up the daily run with the [scheduled task prompt](docs/scheduled-task-prompt.md). The computer must be on and Chrome signed in for the scheduled run to work.
+
+## Try it with the sample data
+
+```
+python3 -m hiringscout searches --profile sample-data/profile.json
+python3 -m hiringscout process --posts sample-data/posts-sample.csv --profile sample-data/profile.json --resume sample-data/resume.txt --master output/master.csv --out output
+python3 -m unittest discover -s tests
+```
+
+## What this does not do
+
+- It does not send messages, connection requests, comments or likes, and it does not apply to jobs.
+- It does not log in for you, keep a session, or run on a server. It uses your own open browser.
+- It does not get past CAPTCHAs or warnings. It stops.
+- It does not know your real resume. It cannot tell whether a fact in your profile is true, so check every draft.
+- A fit score is a guide. It is not a prediction that you will get an interview.
+- A referral is never guaranteed.
+
+## Files
+
+```
+hiringscout/               searches, posts, profile, match, drafts, tracker, cli
+rules/                     titles.json, rules.json, templates.json
+sample-data/               made-up profile, resume and posts
+tests/test_hiringscout.py  18 tests, including a check for private names
+.claude/skills/            the Claude skill (daily browser scan and writing rules)
+docs/                      example digest and master sheet, scheduled task prompt
+```
+
+## About the author
+
+Built by Rachel Hong, a career coach and B2B marketing adviser. More at [Accelerator Consulting](https://acceleratorsconsulting.com).

@@ -1,0 +1,50 @@
+"""The master sheet (a CSV that opens in Excel) and the daily digest."""
+import csv
+import os
+
+COLUMNS = ["date_found", "post_url", "poster_name", "poster_title", "poster_type", "company", "role", "us", "years_required", "fit", "matched_skills", "gaps",
+           "connection_note", "referral_pitch", "check_problems", "status", "date_sent", "replied", "next_followup", "notes"]
+KEEP = ["status", "date_sent", "replied", "next_followup", "notes"]
+
+
+def read(path):
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8-sig", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def merge(master_rows, new_rows):
+    """Add posts that are not in the sheet yet. Never touch a row the student already updated."""
+    have = {r["post_url"] for r in master_rows}
+    added = [r for r in new_rows if r["post_url"] not in have]
+    return master_rows + added, added
+
+
+def write(path, rows):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=COLUMNS, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def digest(day, added, skipped, rules):
+    L = [f"# Hiring posts for {day}", "",
+         "Drafts only. Nothing is sent. Apply to the role first, then send the connection note. Send the referral pitch after they accept.", ""]
+    rank = {"hiring_manager": 0, "recruiter": 1, "other": 2}
+    for r in sorted(added, key=lambda r: (rank[r["poster_type"]], -int(r["fit"]))):
+        L += [f"## {r['role']}, {r['company']} (fit {r['fit']})", "",
+              f"{r['poster_name']}, {r['poster_title']} ({r['poster_type'].replace('_', ' ')}). {r['post_url']}", "",
+              f"Matches: {r['matched_skills'] or 'none found'}. Gaps: {r['gaps'] or 'none'}." + (f" Asks for {r['years_required']}+ years." if r["years_required"] else ""), ""]
+        if r["us"] == "check":
+            L += ["Check the location is in the US before you apply.", ""]
+        if r["check_problems"]:
+            L += ["**Fix before sending:** " + r["check_problems"], ""]
+        if r["connection_note"]:
+            L += ["Connection note:", "", "```text", r["connection_note"], "```", "", "After they accept:", "", "```text", r["referral_pitch"], "```", ""]
+        else:
+            L += ["Fit is below the cutoff, so no message was drafted.", ""]
+    if skipped:
+        L += ["## Skipped", ""] + [f"- {s['poster_name']} ({s['company']}): {s['reason']}" for s in skipped] + [""]
+    return "\n".join(L)
