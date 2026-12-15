@@ -1,4 +1,5 @@
 import csv
+import json
 import os
 import sys
 import tempfile
@@ -179,6 +180,14 @@ class Pipeline(Base):
             z = zipfile.ZipFile(os.path.join(tmp, "a.docx"))
             ET.fromstring(z.read("word/document.xml"))
             ET.fromstring(z.read("word/_rels/document.xml.rels"))
+
+    def test_follow_up_asks_to_send_resume_and_never_a_call(self):
+        t = json.load(open(os.path.join(ROOT, "rules", "templates.json")))
+        for kind, text in t["referral_pitch"].items():
+            low = text.lower()
+            self.assertIn("resume", low)
+            self.assertNotIn("call", low)
+            self.assertNotIn("quick", low)
 
     def test_missing_links_are_said_plainly(self):
         self.assertIn("No link found", " ".join(tracker.link_parts({"poster_profile_url": "", "job_url": "", "post_url": ""})))
