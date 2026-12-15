@@ -32,10 +32,10 @@ Each run writes one Word document, `hiring-posts-<date>.docx`, to the output fol
 
 1. **Searches.** It writes five LinkedIn post searches from your target titles, such as ("I'm hiring" OR "join my team") with "demand generation", for the past week. It does not put "United States" in the search, because that returned no results in a live test. The US filter happens afterward. The list rotates so a week covers different roles.
 2. **Reads the posts.** The Claude skill opens each search in your visible Chrome window and saves the real hiring posts written by a recruiter, HR person or hiring manager.
-3. **Filters.** It drops reposts, posts that are not hiring posts, staffing agencies and recruiters hiring for an unnamed client, roles outside the US (it trusts the location field first), and roles that are not marketing or analytics. It labels each poster as hiring manager, team member, recruiter or other, and flags senior roles the student may be too junior for.
+3. **Filters.** It drops reposts, posts that are not hiring posts, staffing agencies and recruiters hiring for an unnamed client, roles outside the US (it trusts the location field first), and roles that are not marketing or analytics. It labels each poster as hiring manager, team member, recruiter, company page or someone else, and flags senior roles the student may be too junior for.
 4. **Matches.** It scores each post against your resume out of 100: your skills and tools against the ones the post names (50 points), the role against your target titles (30), and the years the post asks for against yours (20). It lists the tools the post names that are not on your resume, as gaps.
-5. **Drafts.** For each good fit it writes a connection note and, for after they accept, a short referral pitch. Every fact comes from your `profile.json`. A number that is not in your profile fails the check.
-6. **Tracks.** New posts go into one master sheet (a CSV that opens in Excel) and a daily Word document. Hiring managers are listed first, then recruiters. Your status columns are never overwritten.
+5. **Drafts.** For each good fit it writes a short connection note and a follow-up for after they accept. The follow-up is different for a hiring manager (please review my application), a recruiter (may I send my resume), and a team member or someone else (a referral chat). Company pages get no message, because there is no person. Every fact comes from your `profile.json`. A number that is not in your profile fails the check.
+6. **Tracks.** New posts go into one master sheet (a CSV that opens in Excel) and a daily Word document. Hiring managers are listed first, then team members and recruiters. The sheet has `who_they_are` and `message_goal` columns. Your status columns are never overwritten.
 
 Example: [daily Word document](docs/example-hiring-posts.docx), [master sheet](docs/example-master-sheet.csv).
 
@@ -46,7 +46,7 @@ I ran four searches in a real signed-in Chrome window, read-only. What I learned
 - Searches for the past 24 hours were mostly third-party recruiters: agencies, "C2C hotlist" posts, and roles outside the US. The filters dropped all of them.
 - Adding "United States" to the search returned no results. The search is now simpler, and the tool does the US check.
 - Posts from real hiring managers and team members do exist ("I'm hiring", "join my team"), but there are only a handful a week per role. Expect a few good posts a day, not dozens.
-- LinkedIn's page text does not include each post's link. The tool builds a steady key from the poster and the post text, so the same post is never added twice. The Word document gives the poster's name and company so you can find the post.
+- LinkedIn's page text does not include each post's own link, but it does include the poster's profile link and, when there is one, the job link. The tool saves those, and keeps a hidden ID so the same post is never added twice.
 - Seniority matters: most posts were for Head or Director roles. The tool flags these so a mid-level student does not waste a message.
 
 A second live test searched for marketing coordinator, marketing associate and digital marketing coordinator, for an entry-level student. Of 11 posts, 6 were kept: one from a hiring manager, one from a group post, one from a team member, and three from company pages (no person to message). The other 5 were dropped for being outside the US or from a staffing recruiter. The company-page posts are kept because they are still real US jobs, but the Word document says there is no one to message and to look for the recruiter or team lead.
@@ -57,7 +57,7 @@ A second live test searched for marketing coordinator, marketing associate and d
 |---|---|
 | `profile.json` | Your name, years of experience, focus, target titles, skills, and three to five true achievements with your real numbers. Drafts use only this |
 | `resume.txt` | Your resume as plain text, used to match skills |
-| `posts-today.csv` | Written by the skill each day: poster name and title, company, post text, date, location, repost or not, and the links (below) |
+| `posts-today.csv` | Written by the skill each day: poster name and title, company, post text, date, location, repost or not, and the poster profile and job links |
 | `master.csv` | Your running sheet. Created on the first run |
 | `rules/` | Your search terms (`titles.json`), limits and scoring (`rules.json`), and message templates (`templates.json`) |
 
@@ -69,7 +69,7 @@ Every post in the Word document and master sheet comes with clickable links, so 
 
 - **Poster's LinkedIn profile:** the person to message.
 - **Job posting:** the "View job" link on the post, where the student applies.
-- **The post itself:** LinkedIn does not show a post's own link on the page. The student can click the post's time stamp (for example "2h"), or the three-dot menu and then "Copy link to post". The skill never clicks, so it saves the three links above instead.
+- **The post itself:** LinkedIn does not show a post's own link on the page. The student can click the post's time stamp (for example "2h"), or the three-dot menu and then "Copy link to post". The skill never clicks, so it saves the profile and job links instead and leaves the post link blank.
 
 If you paste posts in by hand, always include the post link and the poster's profile link in the same row. A link the tool cannot find is left blank in the sheet. It is never filled with a placeholder. The last column, `post_id`, is an internal ID used only to avoid adding the same post twice, so you can ignore it.
 
@@ -79,8 +79,9 @@ If you paste posts in by hand, always include the post link and the poster's pro
 - **Referral pitch** (after they accept): the follow-up depends on who the person is. The sheet has a `who_they_are` column and a `message_goal` column, so you can see it at a glance.
   - **Hiring manager:** "I think I'm a strong fit. Could you take a look at my application? I'd greatly appreciate it." They decide who gets hired, so the ask is about the application.
   - **Recruiter:** asks if it's okay to send your resume.
-  - **Team member or someone else:** a referral ask. You are interested in their experience at the company, and ask for a 15-minute quick call, and offer to return the favor.
+  - **Team member or someone else:** a referral ask. You are interested in their experience at the company, ask for a 15-minute quick call, and offer to return the favor.
   - **Company page:** no message. There is no person.
+- **Check who the person is.** The tool decides from the poster's headline and what the post says. It can be wrong. A poster who runs a different team, or a company that posts many roles, may not be the person who decides on the hire. Read the headline before you send.
 - **Apply first.** The pitch says you are applying, so it should be true.
 - It never says "I saw you viewed" or "I've been following you". Mentioning the person's own hiring post is fine. They posted it to be seen.
 
@@ -114,7 +115,7 @@ python3 -m unittest discover -s tests
 hiringscout/               searches, posts, profile, match, drafts, tracker, cli
 rules/                     titles.json, rules.json, templates.json
 sample-data/               made-up profile, resume and posts
-tests/test_hiringscout.py  24 tests, including a check for private names
+tests/test_hiringscout.py  27 tests, including a check for private names
 .claude/skills/            the Claude skill (daily browser scan and writing rules)
 docs/                      example Word document and master sheet, scheduled task prompt
 ```
@@ -123,5 +124,3 @@ docs/                      example Word document and master sheet, scheduled tas
 
 Built by Rachel Hong, a career coach and B2B marketing adviser. More at [Accelerator Consulting](https://acceleratorsconsulting.com).
 
-
-The tool decides who someone is from their headline and what the post says. It can be wrong, so check the headline before you send. A poster who runs a different team, or a company that posts many roles, may not be the person who decides on the hire.
