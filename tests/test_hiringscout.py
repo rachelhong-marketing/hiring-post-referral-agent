@@ -156,7 +156,7 @@ class Pipeline(Base):
         with tempfile.TemporaryDirectory() as tmp:
             self.run_once(tmp)
             rows = tracker.read(os.path.join(tmp, "master.csv"))
-            self.assertTrue(all(r["poster_url"].startswith("https://linkedin.example/in/") for r in rows))
+            self.assertTrue(all(r["poster_profile_url"].startswith("https://linkedin.example/in/") for r in rows))
             path = os.path.join(tmp, "hiring-posts-2026-12-15.docx")
             z = zipfile.ZipFile(path)
             ET.fromstring(z.read("word/document.xml"))  # well-formed
@@ -181,7 +181,7 @@ class Pipeline(Base):
             ET.fromstring(z.read("word/_rels/document.xml.rels"))
 
     def test_missing_links_are_said_plainly(self):
-        self.assertIn("No link saved", " ".join(tracker.link_parts({"poster_url": "", "job_url": "", "search_url": "", "post_url": "no-link:x:1"})))
+        self.assertIn("No link found", " ".join(tracker.link_parts({"poster_profile_url": "", "job_url": "", "post_url": ""})))
 
     def test_daily_post_cap(self):
         with tempfile.TemporaryDirectory() as tmp:

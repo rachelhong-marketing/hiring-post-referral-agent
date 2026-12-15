@@ -19,8 +19,7 @@ def run(posts_path, profile_path, resume_path, master_path, out_dir, day, rules_
     if problems:
         raise SystemExit("Fix the input files first:\n- " + "\n- ".join(problems))
     for r in rows:
-        if not (r.get("post_url") or "").strip():
-            r["post_url"] = posts.post_key(r)
+        r["post_id"] = (r.get("post_url") or "").strip() or posts.post_key(r)
     cap = rules["daily"]["max_posts"]
     kept, skipped = [], []
     for r in rows:
@@ -30,7 +29,7 @@ def run(posts_path, profile_path, resume_path, master_path, out_dir, day, rules_
     for c in kept:
         s = match.score(c, prof, titles, rules)
         row = {**c, "date_found": day.isoformat(), "fit": s["fit"], "matched_skills": ", ".join(s["matched"]), "gaps": ", ".join(s["gaps"]),
-               "poster_url": c.get("poster_url", ""), "job_url": c.get("job_url", ""), "search_url": c.get("search_url", ""), "connection_note": "", "referral_pitch": "", "check_problems": "", "status": "new", "date_sent": "", "replied": "", "next_followup": "", "notes": ""}
+               "poster_profile_url": c.get("poster_profile_url", ""), "job_url": c.get("job_url", ""), "connection_note": "", "referral_pitch": "", "check_problems": "", "status": "new", "date_sent": "", "replied": "", "next_followup": "", "notes": ""}
         if s["fit"] >= rules["min_fit_to_draft"] and c["poster_type"] != "company_page":
             d = drafts.draft(c, prof, templates)
             row.update(d)

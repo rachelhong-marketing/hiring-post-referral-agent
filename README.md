@@ -69,10 +69,9 @@ Every post in the Word document and master sheet comes with clickable links, so 
 
 - **Poster's LinkedIn profile:** the person to message.
 - **Job posting:** the "View job" link on the post, where the student applies.
-- **Search where it appeared:** reopens the same results.
 - **The post itself:** LinkedIn does not show a post's own link on the page. The student can click the post's time stamp (for example "2h"), or the three-dot menu and then "Copy link to post". The skill never clicks, so it saves the three links above instead.
 
-If you paste posts in by hand, always include the post link and the poster's profile link in the same row. A row with no links is flagged "No link saved".
+If you paste posts in by hand, always include the post link and the poster's profile link in the same row. A link the tool cannot find is left blank in the sheet. It is never filled with a placeholder. The last column, `post_id`, is an internal ID used only to avoid adding the same post twice, so you can ignore it.
 
 ## How the messages are written
 

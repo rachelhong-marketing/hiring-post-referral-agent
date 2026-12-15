@@ -2,8 +2,8 @@
 import csv
 import os
 
-COLUMNS = ["date_found", "post_url", "poster_url", "job_url", "search_url", "poster_name", "poster_title", "poster_type", "company", "role", "us", "years_required", "fit", "matched_skills", "gaps",
-           "connection_note", "referral_pitch", "check_problems", "status", "date_sent", "replied", "next_followup", "notes"]
+COLUMNS = ["date_found", "poster_name", "poster_title", "poster_type", "company", "role", "poster_profile_url", "job_url", "post_url", "fit", "us", "years_required", "matched_skills", "gaps",
+           "connection_note", "referral_pitch", "check_problems", "status", "date_sent", "replied", "next_followup", "notes", "post_id"]
 KEEP = ["status", "date_sent", "replied", "next_followup", "notes"]
 
 
@@ -16,8 +16,8 @@ def read(path):
 
 def merge(master_rows, new_rows):
     """Add posts that are not in the sheet yet. Never touch a row the student already updated."""
-    have = {r["post_url"] for r in master_rows}
-    added = [r for r in new_rows if r["post_url"] not in have]
+    have = {r.get("post_id") or r.get("post_url") for r in master_rows}
+    added = [r for r in new_rows if r["post_id"] not in have]
     return master_rows + added, added
 
 
@@ -32,11 +32,11 @@ def write(path, rows):
 def link_parts(r):
     """Clickable links so the student can trace a post back and reach the person."""
     parts = []
-    for label, key in (("Poster's LinkedIn profile", "poster_url"), ("Job posting", "job_url"), ("The post", "post_url"), ("Search where it appeared", "search_url")):
+    for label, key in (("Poster's LinkedIn profile", "poster_profile_url"), ("Job posting", "job_url"), ("The post", "post_url")):
         v = r.get(key, "")
-        if v and not v.startswith("no-link:"):
+        if v:
             parts += [(label, v), "  ·  "]
-    return parts[:-1] if parts else ["No link saved. Search LinkedIn for the poster's name and company."]
+    return parts[:-1] if parts else ["No link found. Search LinkedIn for the poster's name and company."]
 
 
 def digest_docx(path, day, added, skipped, rules):
