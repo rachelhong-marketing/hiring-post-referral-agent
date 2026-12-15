@@ -31,7 +31,7 @@ def run(posts_path, profile_path, resume_path, master_path, out_dir, day, rules_
         s = match.score(c, prof, titles, rules)
         row = {**c, "date_found": day.isoformat(), "fit": s["fit"], "matched_skills": ", ".join(s["matched"]), "gaps": ", ".join(s["gaps"]),
                "connection_note": "", "referral_pitch": "", "check_problems": "", "status": "new", "date_sent": "", "replied": "", "next_followup": "", "notes": ""}
-        if s["fit"] >= rules["min_fit_to_draft"]:
+        if s["fit"] >= rules["min_fit_to_draft"] and c["poster_type"] != "company_page":
             d = drafts.draft(c, prof, templates)
             row.update(d)
             row["check_problems"] = "; ".join(m for sev, m in drafts.check(d, prof, rules))

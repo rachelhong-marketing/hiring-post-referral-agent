@@ -28,11 +28,13 @@ def todays(titles, rules, day_ordinal, profile=None):
     qs = all_queries(titles, rules)
     n = rules["daily"]["max_searches"]
     want = [t.lower() for t in (profile or {}).get("target_titles", [])]
-    first = [q for q in qs if any(w in q["term"].lower() or q["term"].lower() in w for w in want)]
+    exact = [q for q in qs if q["term"].lower() in want]
+    close = [q for q in qs if q not in exact and any(w in q["term"].lower() for w in want)]
+    first = exact + close
     rest = [q for q in qs if q not in first]
     start = (day_ordinal * n) % max(len(rest), 1) if rest else 0
     rot = (rest[start:] + rest[:start]) if rest else []
-    picked = (first[:2] + rot)[:n]
+    picked = (first[:3] + rot)[:n]
     for p in picked:
         p["url"] = url(p["query"], rules["daily"].get("window", "past-week"))
     return picked

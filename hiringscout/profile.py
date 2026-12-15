@@ -25,4 +25,6 @@ def terms(p):
 
 def mentions(p, term):
     blob = (p.get("resume_text", "") + " " + " ".join(p.get("skills", [])) + " " + " ".join(p.get("achievements", []))).lower()
-    return bool(re.search(r"(?<![a-z0-9])" + re.escape(term.lower()) + r"(?![a-z0-9])", blob))
+    t = term.lower()
+    forms = {t, t[:-1] if t.endswith("s") and len(t) > 4 else t}
+    return any(re.search(r"(?<![a-z0-9])" + re.escape(f) + r"(?![a-z0-9])", blob) for f in forms)

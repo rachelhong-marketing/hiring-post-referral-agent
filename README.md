@@ -45,6 +45,8 @@ I ran four searches in a real signed-in Chrome window, read-only. What I learned
 - LinkedIn's page text does not include each post's link. The tool builds a steady key from the poster and the post text, so the same post is never added twice. The digest gives the poster's name and company so you can find the post.
 - Seniority matters: most posts were for Head or Director roles. The tool flags these so a mid-level student does not waste a message.
 
+A second live test searched for marketing coordinator, marketing associate and digital marketing coordinator, for an entry-level student. Of 11 posts, 6 were kept: one from a hiring manager, one from a group post, one from a team member, and three from company pages (no person to message). The other 5 were dropped for being outside the US or from a staffing recruiter. The company-page posts are kept because they are still real US jobs, but the digest says there is no one to message and to look for the recruiter or team lead.
+
 ## What you give it
 
 | File | What it is |

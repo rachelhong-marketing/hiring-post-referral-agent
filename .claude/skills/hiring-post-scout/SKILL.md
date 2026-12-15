@@ -29,6 +29,7 @@ If a search page says "No results", move on. Do not loosen the query yourself an
 3. **Pick only real hiring posts** written by a person at the hiring company: a recruiter, HR person or hiring manager saying they are hiring. Skip reposts, congratulations posts, job-seeker posts, and staffing agencies. For each one, record:
    `post_url, poster_name, poster_title, company, post_text, post_date, location_text, is_repost`
    Copy the text as shown. Never invent a field. If the poster's title or the location is not shown, leave it blank. LinkedIn's page text does not include the post's link, so leave `post_url` blank. The tool makes a steady key from the poster and the text.
+If one post lists several roles, make one row per marketing or analytics role and put only that role's lines in `post_text`. If a post comes from a company page (no person), put the page name in both `poster_name` and `company` and leave `poster_title` blank.
 4. **Save** them to `posts-today.csv` (one header row, then one row per post). Stop when you reach the daily post cap.
 5. **Run the tool:** `python3 -m hiringscout process --posts posts-today.csv --profile profile.json --resume resume.txt --master master.csv --out digests`
 6. **Show the student the digest** (`digests/digest-<date>.md`). For each post: who posted, the role, the fit score, matches and gaps, and the two drafts.

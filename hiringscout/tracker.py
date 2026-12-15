@@ -32,16 +32,18 @@ def write(path, rows):
 def digest(day, added, skipped, rules):
     L = [f"# Hiring posts for {day}", "",
          "Drafts only. Nothing is sent. Apply to the role first, then send the connection note. Send the referral pitch after they accept.", ""]
-    rank = {"hiring_manager": 0, "team_member": 1, "recruiter": 2, "other": 3}
+    rank = {"hiring_manager": 0, "team_member": 1, "recruiter": 2, "company_page": 3, "other": 4}
     for r in sorted(added, key=lambda r: (rank[r["poster_type"]], -int(r["fit"]))):
         L += [f"## {r['role']}, {r['company'] or 'company not named'} (fit {r['fit']})", "",
-              f"{r['poster_name']}, {r['poster_title']} ({r['poster_type'].replace('_', ' ')}). {r['post_url']}", "",
+              f"{r['poster_name']}{', ' + r['poster_title'] if r['poster_title'] else ''} ({r['poster_type'].replace('_', ' ')}). {r['post_url']}", "",
               f"Matches: {r['matched_skills'] or 'none found'}. Gaps: {r['gaps'] or 'none'}." + (f" Asks for {r['years_required']}+ years." if r["years_required"] else ""), ""]
         if r["us"] == "check":
             L += ["Check the location is in the US before you apply.", ""]
         if r["check_problems"]:
             L += ["**Fix before sending:** " + r["check_problems"], ""]
-        if r["connection_note"]:
+        if r["poster_type"] == "company_page":
+            L += ["Company page post, so there is no person to message. Apply with the job link, then look for the recruiter or the team lead at the company on LinkedIn.", ""]
+        elif r["connection_note"]:
             L += ["Connection note:", "", "```text", r["connection_note"], "```", "", "After they accept:", "", "```text", r["referral_pitch"], "```", ""]
         else:
             L += ["Fit is below the cutoff, so no message was drafted.", ""]

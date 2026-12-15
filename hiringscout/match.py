@@ -17,14 +17,20 @@ def post_terms(text, titles, rules):
 
 
 def score(post, p, titles, rules):
+    """Skills points come from tools and skills the post names. A post that names none gets half the skills points."""
     w = rules["score"]
-    terms = post_terms(post["post_text"], titles, rules)
+    low = post["post_text"].lower()
+    vocab = rules["tools"] + rules.get("skill_words", [])
+    terms = [t for t in post_terms(post["post_text"], titles, rules) if t in vocab]
+    terms += [t for t in rules.get("skill_words", []) if t not in terms and re.search(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9])", low)]
     have = [t for t in terms if P.mentions(p, t)]
-    gaps = [t for t in terms if t not in have and t in rules["tools"]]
-    skill_pts = round(w["skills"] * (len(have) / len(terms))) if terms else 0
+    gaps = [t for t in terms if t not in have]
+    skill_pts = round(w["skills"] * (len(have) / len(terms))) if terms else w["skills"] // 2
     role = (post["role"] or "").lower()
     targets = [t.lower() for t in p.get("target_titles", [])]
-    title_pts = w["title"] if any(t in role or role in t for t in targets if role) else (w["title"] // 2 if any(P.mentions(p, x) for x in role.split() if len(x) > 4) else 0)
+    rwords = set(re.findall(r"[a-z]+", role))
+    full = any(t in role or role in t or set(re.findall(r"[a-z]+", t)) <= rwords for t in targets if role)
+    title_pts = w["title"] if full else (w["title"] // 2 if any(P.mentions(p, x) for x in role.split() if len(x) > 4) else 0)
     need = post["years_required"]
     mine = int(re.sub(r"\D", "", str(p["years"])) or 0)
     years_pts = w["years"] if need is None or mine >= need else (w["years"] // 2 if mine >= need - 2 else 0)

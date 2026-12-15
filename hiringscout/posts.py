@@ -20,13 +20,15 @@ def _has(words, text):
     return any(w in text for w in words)
 
 
-def poster_type(title, text, rules):
+def poster_type(title, text, rules, name="", company=""):
+    if not (title or "").strip() and name.strip() and name.strip().lower() == (company or "").strip().lower():
+        return "company_page"
     t = f" {(title or '').lower()} "
     if _has(rules["recruiter_words"], t):
         return "recruiter"
     if _has(rules["manager_words"], t):
         return "hiring_manager"
-    if _has(["join my team", "my team", "join our team", "i'm hiring", "i am hiring"], (text or "").lower()):
+    if _has(["join my team", "my team", "join our team", "i'm hiring", "i am hiring"], (text or "").lower().replace("#", "")):
         return "team_member"
     return "other"
 
@@ -50,7 +52,7 @@ def us_status(location, text, rules):
 
 ROLE_RE = re.compile(r"(?:hiring|looking for|seeking)[!:,]?\s+(?:for\s+)?(?:a|an|the|our)?\s*([A-Z][\w &/,\-]{3,70}?)(?:\s+(?:to|at|in|for|who)\b|[.!\n:(]|$)")
 OF_RE = re.compile(r"\b((?:Head|Director|VP|Vice President|Senior Director|Senior Manager|Manager)\s+of\s+[A-Z][\w &/]{2,40}?)(?=\s+(?:at|and|to|in|for)\b|[.,!\n]|$)")
-TITLE_RE = re.compile(r"\b((?:[A-Z][\w&/\-]*\s){1,5}(?:Manager|Director|Specialist|Analyst|Coordinator|Associate|Lead|Engineer))\b")
+TITLE_RE = re.compile(r"\b((?:[A-Z&][\w&/\-]*\s){1,5}(?:Manager|Director|Specialist|Analyst|Coordinator|Associate|Lead|Engineer))\b")
 
 
 def find_role(text, titles):
@@ -75,8 +77,8 @@ def years_required(text):
 def classify(row, rules, titles):
     """Return the post with a decision: keep or skip, and why."""
     text = row["post_text"]
-    low = text.lower()
-    out = {**row, "poster_type": poster_type(row["poster_title"], text, rules), "role": find_role(text, titles),
+    low = text.lower().replace("#", "")
+    out = {**row, "poster_type": poster_type(row["poster_title"], text, rules, row["poster_name"], row["company"]), "role": find_role(text, titles),
            "us": us_status(row["location_text"], text, rules), "years_required": years_required(text), "decision": "keep", "reason": ""}
     if (row.get("is_repost") or "").strip().lower() in ("yes", "true", "1"):
         out.update(decision="skip", reason="Repost. Use the original post")
