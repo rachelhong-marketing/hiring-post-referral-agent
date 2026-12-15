@@ -2,14 +2,28 @@
  "connection_note": {
   "recruiter": "Hi {first}, I saw your post about the {role} role at {company} and am very interested. I have {years} years in {focus}. Hope we can connect. Thanks!",
   "hiring_manager": "Hi {first}, I saw your post about the {role} role and am very interested. I have {years} years in {focus}. Hope we can connect. Thanks!",
-  "team_member": "Hi {first}, I saw your post about the {role} role at {company} and am very interested. I have {years} years in {focus}. Hope we can connect. Thanks!",
+  "team_member": "Hi {first}, I saw your post about the {role} role at {company} and am very interested, and in your experience there. Hope we can connect. Thanks!",
   "other": "Hi {first}, I saw your post about the {role} role at {company} and am very interested. I work in {focus}. Hope we can connect. Thanks!",
   "short": "Hi {first}, I'm very interested in the {role} role at {company}. I have {years} years in {focus}. Hope we can connect. Thanks!"
  },
  "referral_pitch": {
   "recruiter": "Hi {first}, thanks for connecting. I've applied for the {role} role at {company}. I have {years} years in {focus}. {proof} Is it okay if I send my resume to you? I'd really appreciate it. Thanks, {name}",
-  "hiring_manager": "Hi {first}, thanks for connecting. I've applied for the {role} role at {company}. I have {years} years in {focus}. {proof} Is it okay if I send my resume to you? I'd really appreciate it. Thanks, {name}",
-  "team_member": "Hi {first}, thanks for connecting. I've applied for the {role} role at {company}. I have {years} years in {focus}. {proof} Is it okay if I send you my resume to pass along to the hiring team? I'd really appreciate it. Thanks, {name}",
-  "other": "Hi {first}, thanks for connecting. I've applied for the {role} role at {company}. I have {years} years in {focus}. {proof} Do you know who is hiring for it? I'd be glad to send my resume to you or to them. Thanks, {name}"
+  "hiring_manager": "Hi {first}, thanks for connecting. I've applied for the {role} role at {company} and think I'm a strong fit. I have {years} years in {focus}. {proof} Could you take a look at my application? I'd greatly appreciate it. Thanks, {name}",
+  "team_member": "Hi {first}, thanks for connecting. I've applied for the {role} role at {company} and am really interested in your experience there. I have {years} years in {focus}. Would it be okay to jump on a 15-minute quick call? I'd be happy to return the favor in the future. Thanks, {name}",
+  "other": "Hi {first}, thanks for connecting. I've applied for the {role} role at {company} and would love to learn more about the team. I have {years} years in {focus}. Would it be okay to jump on a 15-minute quick call? I'd be happy to return the favor in the future. Thanks, {name}"
+ },
+ "who": {
+  "hiring_manager": "Hiring manager",
+  "team_member": "Team member",
+  "recruiter": "Recruiter",
+  "company_page": "Company page",
+  "other": "Someone else"
+ },
+ "goal": {
+  "hiring_manager": "Ask them to review your application",
+  "team_member": "Ask for a referral: a 15-minute call about their experience",
+  "recruiter": "Ask to send your resume",
+  "company_page": "No person to message: apply, then find the recruiter or team lead",
+  "other": "Ask for a referral: a 15-minute call to learn about the team"
  }
 }

@@ -28,7 +28,7 @@ def run(posts_path, profile_path, resume_path, master_path, out_dir, day, rules_
     new_rows = []
     for c in kept:
         s = match.score(c, prof, titles, rules)
-        row = {**c, "date_found": day.isoformat(), "fit": s["fit"], "matched_skills": ", ".join(s["matched"]), "gaps": ", ".join(s["gaps"]),
+        row = {**c, "who_they_are": templates["who"][c["poster_type"]], "message_goal": templates["goal"][c["poster_type"]], "date_found": day.isoformat(), "fit": s["fit"], "matched_skills": ", ".join(s["matched"]), "gaps": ", ".join(s["gaps"]),
                "poster_profile_url": c.get("poster_profile_url", ""), "job_url": c.get("job_url", ""), "connection_note": "", "referral_pitch": "", "check_problems": "", "status": "new", "date_sent": "", "replied": "", "next_followup": "", "notes": ""}
         if s["fit"] >= rules["min_fit_to_draft"] and c["poster_type"] != "company_page":
             d = drafts.draft(c, prof, templates)

@@ -181,13 +181,23 @@ class Pipeline(Base):
             ET.fromstring(z.read("word/document.xml"))
             ET.fromstring(z.read("word/_rels/document.xml.rels"))
 
-    def test_follow_up_asks_to_send_resume_and_never_a_call(self):
-        t = json.load(open(os.path.join(ROOT, "rules", "templates.json")))
-        for kind, text in t["referral_pitch"].items():
-            low = text.lower()
-            self.assertIn("resume", low)
-            self.assertNotIn("call", low)
-            self.assertNotIn("quick", low)
+    def test_each_poster_type_gets_its_own_ask(self):
+        t = json.load(open(os.path.join(ROOT, "rules", "templates.json")))["referral_pitch"]
+        self.assertIn("take a look at my application", t["hiring_manager"])
+        self.assertIn("strong fit", t["hiring_manager"])
+        self.assertNotIn("call", t["hiring_manager"].lower())
+        self.assertIn("resume", t["recruiter"])
+        self.assertNotIn("call", t["recruiter"].lower())
+        for k in ("team_member", "other"):
+            self.assertIn("15-minute quick call", t[k])
+            self.assertIn("return the favor", t[k])
+
+    def test_sheet_says_who_each_person_is(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.run_once(tmp)
+            rows = tracker.read(os.path.join(tmp, "master.csv"))
+            self.assertTrue(all(r["who_they_are"] and r["message_goal"] for r in rows))
+            self.assertIn("Hiring manager", {r["who_they_are"] for r in rows})
 
     def test_missing_links_are_said_plainly(self):
         self.assertIn("No link found", " ".join(tracker.link_parts({"poster_profile_url": "", "job_url": "", "post_url": ""})))

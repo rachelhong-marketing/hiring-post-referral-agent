@@ -76,7 +76,11 @@ If you paste posts in by hand, always include the post link and the poster's pro
 ## How the messages are written
 
 - **Connection note** (short, within the limit in `rules.json`): who you are, the role, your years and focus, and that you are applying. LinkedIn changes the note length and how many notes a free account can send a month, so check the current limits.
-- **Referral pitch** (after they accept): the role, your years and focus, your most relevant achievement for that post, and a polite ask to look at your application or point you to the right person.
+- **Referral pitch** (after they accept): the follow-up depends on who the person is. The sheet has a `who_they_are` column and a `message_goal` column, so you can see it at a glance.
+  - **Hiring manager:** "I think I'm a strong fit. Could you take a look at my application? I'd greatly appreciate it." They decide who gets hired, so the ask is about the application.
+  - **Recruiter:** asks if it's okay to send your resume.
+  - **Team member or someone else:** a referral ask. You are interested in their experience at the company, and ask for a 15-minute quick call, and offer to return the favor.
+  - **Company page:** no message. There is no person.
 - **Apply first.** The pitch says you are applying, so it should be true.
 - It never says "I saw you viewed" or "I've been following you". Mentioning the person's own hiring post is fine. They posted it to be seen.
 
@@ -118,3 +122,6 @@ docs/                      example Word document and master sheet, scheduled tas
 ## About the author
 
 Built by Rachel Hong, a career coach and B2B marketing adviser. More at [Accelerator Consulting](https://acceleratorsconsulting.com).
+
+
+The tool decides who someone is from their headline and what the post says. It can be wrong, so check the headline before you send. A poster who runs a different team, or a company that posts many roles, may not be the person who decides on the hire.

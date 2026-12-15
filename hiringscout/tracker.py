@@ -2,7 +2,7 @@
 import csv
 import os
 
-COLUMNS = ["date_found", "poster_name", "poster_title", "poster_type", "company", "role", "poster_profile_url", "job_url", "post_url", "fit", "us", "years_required", "matched_skills", "gaps",
+COLUMNS = ["date_found", "poster_name", "poster_title", "who_they_are", "message_goal", "poster_type", "company", "role", "poster_profile_url", "job_url", "post_url", "fit", "us", "years_required", "matched_skills", "gaps",
            "connection_note", "referral_pitch", "check_problems", "status", "date_sent", "replied", "next_followup", "notes", "post_id"]
 KEEP = ["status", "date_sent", "replied", "next_followup", "notes"]
 
@@ -49,7 +49,8 @@ def digest_docx(path, day, added, skipped, rules):
     for r in sorted(added, key=lambda r: (rank[r["poster_type"]], -int(r["fit"]))):
         d.heading(f"{r['role']}, {r['company'] or 'company not named'} (fit {r['fit']})", 2)
         who = r["poster_name"] + (", " + r["poster_title"] if r["poster_title"] else "")
-        d.para([who + " (" + r["poster_type"].replace("_", " ") + ")"], bold=True)
+        d.para([who], bold=True)
+        d.para("Who they are: " + r["who_they_are"] + ". Goal of the message: " + r["message_goal"] + ".")
         d.para(["Links: "] + link_parts(r))
         d.para(f"Matches: {r['matched_skills'] or 'none found'}. Gaps: {r['gaps'] or 'none'}." + (f" Asks for {r['years_required']}+ years." if r["years_required"] else ""))
         if r["us"] == "check":
