@@ -18,6 +18,9 @@ def run(posts_path, profile_path, resume_path, master_path, out_dir, day, rules_
     problems += posts.check_input(rows)
     if problems:
         raise SystemExit("Fix the input files first:\n- " + "\n- ".join(problems))
+    for r in rows:
+        if not (r.get("post_url") or "").strip():
+            r["post_url"] = posts.post_key(r)
     cap = rules["daily"]["max_posts"]
     kept, skipped = [], []
     for r in rows:

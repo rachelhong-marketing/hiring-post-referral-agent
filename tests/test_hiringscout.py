@@ -36,6 +36,7 @@ class Searches(Base):
         self.assertEqual(len(todays), self.rules["daily"]["max_searches"])
         self.assertIn("demand generation", todays[0]["term"])
         self.assertTrue(all(q["url"].startswith("https://www.linkedin.com/search/results/content/") for q in todays))
+        self.assertTrue(all("United%20States" not in q["url"] for q in todays))  # too narrow: returned no results in a live test
 
     def test_rotation_changes_the_list(self):
         a = searches.todays(self.titles, self.rules, DAY.toordinal(), self.prof)
@@ -58,6 +59,25 @@ class Classify(Base):
         self.assertIn("outside the US", self.posts["p005"]["reason"])
         self.assertEqual(self.posts["p006"]["reason"], "Not a hiring post")
         self.assertIn("Repost", self.posts["p007"]["reason"])
+
+
+class LiveFindings(Base):
+    def test_location_field_beats_a_us_mention_in_the_text(self):
+        # a live post: remote roles in Latin America for a US supermarket chain
+        self.assertEqual(posts.us_status("Colombia, Mexico, Argentina, or Peru (Remote)", "supporting a supermarket franchise across the United States", self.rules), "non-US")
+
+    def test_blank_location_falls_back_to_the_text(self):
+        self.assertEqual(posts.us_status("", "Remote (US). HubSpot.", self.rules), "US")
+        self.assertEqual(posts.us_status("", "Great team, great culture", self.rules), "check")
+
+    def test_recruiter_partnering_for_a_client_is_treated_as_an_agency(self):
+        row = dict(posts.read_posts(os.path.join(DATA, "posts-sample.csv"))[0], poster_title="Talent lead", post_text="WE'RE HIRING. I'm partnering with a global manufacturer to recruit a Digital Marketing Manager in Pennsylvania, USA")
+        self.assertEqual(posts.classify(row, self.rules, self.titles)["decision"], "skip")
+
+    def test_post_without_a_link_gets_a_steady_key(self):
+        r = {"poster_name": "Gabriela A.", "post_text": "I'm hiring! Head of Revenue Marketing"}
+        self.assertEqual(posts.post_key(r), posts.post_key(dict(r)))
+        self.assertTrue(posts.post_key(r).startswith("no-link:gabriela-a:"))
 
 
 class Match(Base):

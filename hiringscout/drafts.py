@@ -18,7 +18,7 @@ def best_proof(post, p, n=1):
 def draft(post, p, templates):
     first = (post["poster_name"].split() or ["there"])[0]
     pt = post["poster_type"]
-    f = _Fill(first=first, role=post["role"], company=post["company"], years=p.get("years", "[add: years]"), focus=p.get("focus", "[add: focus]"), name=p.get("name", "[add: name]"),
+    f = _Fill(first=first, role=post["role"], company=post["company"] or "[add: company]", years=p.get("years", "[add: years]"), focus=p.get("focus", "[add: focus]"), name=p.get("name", "[add: name]"),
               proof=" ".join(best_proof(post, p)))
     return {"connection_note": templates["connection_note"][pt].format_map(f),
             "referral_pitch": templates["referral_pitch"][pt].format_map(f)}

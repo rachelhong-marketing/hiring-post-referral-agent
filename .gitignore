@@ -1,0 +1,7 @@
+test-run/
+output/
+master.csv
+posts-today.csv
+*.pyc
+__pycache__/
+.DS_Store

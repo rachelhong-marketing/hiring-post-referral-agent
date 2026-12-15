@@ -13,12 +13,12 @@ def all_queries(titles, rules):
     phrases = rules["search_phrases"]
     out = []
     for i, (g, t) in enumerate(terms):
-        q = f'({" OR ".join(phrases)}) "{t}" "United States"'
+        q = f'({" OR ".join(phrases)}) "{t}"'
         out.append({"group": g, "term": t, "query": q})
     return out
 
 
-def url(query, window="past-24h"):
+def url(query, window="past-week"):
     return ("https://www.linkedin.com/search/results/content/?keywords=" + quote(query) +
             f"&datePosted=%22{window}%22&sortBy=%22date_posted%22")
 
@@ -34,5 +34,5 @@ def todays(titles, rules, day_ordinal, profile=None):
     rot = (rest[start:] + rest[:start]) if rest else []
     picked = (first[:2] + rot)[:n]
     for p in picked:
-        p["url"] = url(p["query"])
+        p["url"] = url(p["query"], rules["daily"].get("window", "past-week"))
     return picked

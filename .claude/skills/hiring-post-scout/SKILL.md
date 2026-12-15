@@ -24,10 +24,11 @@ LinkedIn's terms ban bots and automated viewing, even on your own account. Heavy
 
 ## Each day
 1. **Get today's searches:** `python3 -m hiringscout searches --profile profile.json`. It prints up to five search links. They rotate, and the student's target titles come first.
-2. **Open each link** in the visible Chrome window, one at a time. If the page's filters do not show "Posts" and "Past 24 hours" (the link settings can change), use the on-screen filters instead. Read the page text. Do not scroll more than a few screens.
+2. **Open each link** in the visible Chrome window, one at a time. If the page's filters do not show "Posts" and the date window (the link settings can change), use the on-screen filters instead. Read the page text. Do not scroll more than a few screens.
+If a search page says "No results", move on. Do not loosen the query yourself and do not retry.
 3. **Pick only real hiring posts** written by a person at the hiring company: a recruiter, HR person or hiring manager saying they are hiring. Skip reposts, congratulations posts, job-seeker posts, and staffing agencies. For each one, record:
    `post_url, poster_name, poster_title, company, post_text, post_date, location_text, is_repost`
-   Copy the text as shown. Never invent a field. If the poster's title or the location is not shown, leave it blank.
+   Copy the text as shown. Never invent a field. If the poster's title or the location is not shown, leave it blank. LinkedIn's page text does not include the post's link, so leave `post_url` blank. The tool makes a steady key from the poster and the text.
 4. **Save** them to `posts-today.csv` (one header row, then one row per post). Stop when you reach the daily post cap.
 5. **Run the tool:** `python3 -m hiringscout process --posts posts-today.csv --profile profile.json --resume resume.txt --master master.csv --out digests`
 6. **Show the student the digest** (`digests/digest-<date>.md`). For each post: who posted, the role, the fit score, matches and gaps, and the two drafts.

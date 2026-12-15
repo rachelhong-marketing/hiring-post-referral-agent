@@ -32,9 +32,9 @@ def write(path, rows):
 def digest(day, added, skipped, rules):
     L = [f"# Hiring posts for {day}", "",
          "Drafts only. Nothing is sent. Apply to the role first, then send the connection note. Send the referral pitch after they accept.", ""]
-    rank = {"hiring_manager": 0, "recruiter": 1, "other": 2}
+    rank = {"hiring_manager": 0, "team_member": 1, "recruiter": 2, "other": 3}
     for r in sorted(added, key=lambda r: (rank[r["poster_type"]], -int(r["fit"]))):
-        L += [f"## {r['role']}, {r['company']} (fit {r['fit']})", "",
+        L += [f"## {r['role']}, {r['company'] or 'company not named'} (fit {r['fit']})", "",
               f"{r['poster_name']}, {r['poster_title']} ({r['poster_type'].replace('_', ' ')}). {r['post_url']}", "",
               f"Matches: {r['matched_skills'] or 'none found'}. Gaps: {r['gaps'] or 'none'}." + (f" Asks for {r['years_required']}+ years." if r["years_required"] else ""), ""]
         if r["us"] == "check":

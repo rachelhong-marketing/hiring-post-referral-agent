@@ -28,4 +28,7 @@ def score(post, p, titles, rules):
     need = post["years_required"]
     mine = int(re.sub(r"\D", "", str(p["years"])) or 0)
     years_pts = w["years"] if need is None or mine >= need else (w["years"] // 2 if mine >= need - 2 else 0)
+    if any(w in f" {role} " or role.startswith(w) for w in rules["senior_words"]) and mine < rules["senior_min_years"]:
+        years_pts = 0
+        gaps = ["senior role: check you meet the level"] + gaps
     return {"fit": skill_pts + title_pts + years_pts, "matched": have, "gaps": gaps}

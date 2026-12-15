@@ -24,29 +24,40 @@ def poster_type(title, text, rules):
     t = f" {(title or '').lower()} "
     if _has(rules["recruiter_words"], t):
         return "recruiter"
-    if _has(rules["manager_words"], t) and _has(["my team", "i'm hiring", "i am hiring", "join us", "our team", "my group"], (text or "").lower()):
-        return "hiring_manager"
     if _has(rules["manager_words"], t):
         return "hiring_manager"
+    if _has(["join my team", "my team", "join our team", "i'm hiring", "i am hiring"], (text or "").lower()):
+        return "team_member"
     return "other"
 
 
 def us_status(location, text, rules):
-    blob = f" {(location or '').lower()} {(text or '').lower()} "
-    if _has(rules["non_us_markers"], blob) and not _has(["united states", " usa", "remote (us", "remote us"], blob):
+    """Trust the location field first. Only fall back to the post text when the location is blank or unclear."""
+    loc = f" {(location or '').lower()} "
+    explicit = ["united states", " usa", "remote (us", "remote us", "remote, us"]
+    specific = [m for m in rules["us_markers"] if m != "remote"]
+    if _has(rules["non_us_markers"], loc) and not _has(explicit, loc):
         return "non-US"
-    if _has(rules["us_markers"], blob):
-        return "US" if _has([m for m in rules["us_markers"] if m != "remote"], blob) else "check"
+    if _has(specific, loc):
+        return "US"
+    blob = f" {(text or '').lower()} "
+    if _has(rules["non_us_markers"], blob) and not _has(explicit, blob):
+        return "non-US"
+    if _has(specific, blob):
+        return "US"
     return "check"
 
 
-ROLE_RE = re.compile(r"(?:hiring|looking for|seeking|now hiring:?)\s+(?:a|an|our)?\s*([A-Z][\w &/,\-]{3,70}?)(?:\s+(?:to|at|in|for|who)\b|[.!\n:]|$)")
+ROLE_RE = re.compile(r"(?:hiring|looking for|seeking)[!:,]?\s+(?:for\s+)?(?:a|an|the|our)?\s*([A-Z][\w &/,\-]{3,70}?)(?:\s+(?:to|at|in|for|who)\b|[.!\n:(]|$)")
+OF_RE = re.compile(r"\b((?:Head|Director|VP|Vice President|Senior Director|Senior Manager|Manager)\s+of\s+[A-Z][\w &/]{2,40}?)(?=\s+(?:at|and|to|in|for)\b|[.,!\n]|$)")
+TITLE_RE = re.compile(r"\b((?:[A-Z][\w&/\-]*\s){1,5}(?:Manager|Director|Specialist|Analyst|Coordinator|Associate|Lead|Engineer))\b")
 
 
 def find_role(text, titles):
-    m = ROLE_RE.search(text or "")
-    if m:
-        return m.group(1).strip(" ,-")
+    for rx in (ROLE_RE, OF_RE, TITLE_RE):
+        m = rx.search(text or "")
+        if m:
+            return m.group(1).strip(" ,-")
     low = (text or "").lower()
     best = ""
     for g in titles["groups"].values():
@@ -77,4 +88,13 @@ def classify(row, rules, titles):
         out.update(decision="skip", reason="Role is outside the US")
     elif not out["role"]:
         out.update(decision="skip", reason="Could not find the role")
+    elif not _has(rules["role_words"], out["role"].lower()):
+        out.update(decision="skip", reason=f"'{out['role']}' is not a marketing or analytics role")
     return out
+
+
+def post_key(row):
+    """LinkedIn's page text does not show a post's link. Build a steady key from who posted what, so the same post is never added twice."""
+    import hashlib
+    h = hashlib.sha1(((row.get("poster_name") or "") + "|" + (row.get("post_text") or "")[:200]).encode("utf-8")).hexdigest()[:10]
+    return "no-link:" + re.sub(r"\W+", "-", (row.get("poster_name") or "unknown").lower()).strip("-") + ":" + h

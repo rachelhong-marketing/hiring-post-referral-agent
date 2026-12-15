@@ -26,14 +26,24 @@ If you would rather not use LinkedIn this way, use the manual path: run the sear
 
 ## What it does each day
 
-1. **Searches.** It writes five LinkedIn post searches from your target titles, such as "we're hiring" with "demand generation" and "United States". The list rotates so a week covers different roles.
+1. **Searches.** It writes five LinkedIn post searches from your target titles, such as ("I'm hiring" OR "join my team") with "demand generation", for the past week. It does not put "United States" in the search, because that returned no results in a live test. The US filter happens afterward. The list rotates so a week covers different roles.
 2. **Reads the posts.** The Claude skill opens each search in your visible Chrome window and saves the real hiring posts written by a recruiter, HR person or hiring manager.
-3. **Filters.** It drops reposts, congratulations posts, staffing agencies, roles outside the US, and posts that are not hiring posts.
+3. **Filters.** It drops reposts, posts that are not hiring posts, staffing agencies and recruiters hiring for an unnamed client, roles outside the US (it trusts the location field first), and roles that are not marketing or analytics. It labels each poster as hiring manager, team member, recruiter or other, and flags senior roles the student may be too junior for.
 4. **Matches.** It scores each post against your resume out of 100: your skills and tools against the ones the post names (50 points), the role against your target titles (30), and the years the post asks for against yours (20). It lists the tools the post names that are not on your resume, as gaps.
 5. **Drafts.** For each good fit it writes a connection note and, for after they accept, a short referral pitch. Every fact comes from your `profile.json`. A number that is not in your profile fails the check.
 6. **Tracks.** New posts go into one master sheet (a CSV that opens in Excel) and a daily digest. Hiring managers are listed first, then recruiters. Your status columns are never overwritten.
 
 Example: [daily digest](docs/example-digest.md), [master sheet](docs/example-master-sheet.csv).
+
+## What a live test showed
+
+I ran four searches in a real signed-in Chrome window, read-only. What I learned:
+
+- Searches for the past 24 hours were mostly third-party recruiters: agencies, "C2C hotlist" posts, and roles outside the US. The filters dropped all of them.
+- Adding "United States" to the search returned no results. The search is now simpler, and the tool does the US check.
+- Posts from real hiring managers and team members do exist ("I'm hiring", "join my team"), but there are only a handful a week per role. Expect a few good posts a day, not dozens.
+- LinkedIn's page text does not include each post's link. The tool builds a steady key from the poster and the post text, so the same post is never added twice. The digest gives the poster's name and company so you can find the post.
+- Seniority matters: most posts were for Head or Director roles. The tool flags these so a mid-level student does not waste a message.
 
 ## What you give it
 
@@ -84,7 +94,7 @@ python3 -m unittest discover -s tests
 hiringscout/               searches, posts, profile, match, drafts, tracker, cli
 rules/                     titles.json, rules.json, templates.json
 sample-data/               made-up profile, resume and posts
-tests/test_hiringscout.py  18 tests, including a check for private names
+tests/test_hiringscout.py  22 tests, including a check for private names
 .claude/skills/            the Claude skill (daily browser scan and writing rules)
 docs/                      example digest and master sheet, scheduled task prompt
 ```
