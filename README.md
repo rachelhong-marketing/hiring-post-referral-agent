@@ -26,7 +26,7 @@ If you would rather not use LinkedIn this way, use the manual path: run the sear
 
 ## Where to find the messages
 
-After each run, the drafts are in three places in the output folder: `digest-<date>.md` (a readable page with each post, its links and both messages), `messages-<date>.csv` (just the messages, one row per post, easy to copy), and `master.csv` (the running sheet, in the `connection_note` and `referral_pitch` columns).
+Each run writes one Word document, `hiring-posts-<date>.docx`, to the output folder. It is the page to read and edit. For each post it shows who posted, the role, clickable links, the fit score, and both drafted messages in shaded boxes that are easy to copy. Posts the tool skipped are listed at the end with the reason. The running sheet, `master.csv`, opens in Excel and has the same messages in its `connection_note` and `referral_pitch` columns.
 
 ## What it does each day
 
@@ -35,9 +35,9 @@ After each run, the drafts are in three places in the output folder: `digest-<da
 3. **Filters.** It drops reposts, posts that are not hiring posts, staffing agencies and recruiters hiring for an unnamed client, roles outside the US (it trusts the location field first), and roles that are not marketing or analytics. It labels each poster as hiring manager, team member, recruiter or other, and flags senior roles the student may be too junior for.
 4. **Matches.** It scores each post against your resume out of 100: your skills and tools against the ones the post names (50 points), the role against your target titles (30), and the years the post asks for against yours (20). It lists the tools the post names that are not on your resume, as gaps.
 5. **Drafts.** For each good fit it writes a connection note and, for after they accept, a short referral pitch. Every fact comes from your `profile.json`. A number that is not in your profile fails the check.
-6. **Tracks.** New posts go into one master sheet (a CSV that opens in Excel) and a daily digest. Hiring managers are listed first, then recruiters. Your status columns are never overwritten.
+6. **Tracks.** New posts go into one master sheet (a CSV that opens in Excel) and a daily Word document. Hiring managers are listed first, then recruiters. Your status columns are never overwritten.
 
-Example: [daily digest](docs/example-digest.md), [messages only](docs/example-messages.csv), [master sheet](docs/example-master-sheet.csv).
+Example: [daily Word document](docs/example-hiring-posts.docx), [master sheet](docs/example-master-sheet.csv).
 
 ## What a live test showed
 
@@ -46,10 +46,10 @@ I ran four searches in a real signed-in Chrome window, read-only. What I learned
 - Searches for the past 24 hours were mostly third-party recruiters: agencies, "C2C hotlist" posts, and roles outside the US. The filters dropped all of them.
 - Adding "United States" to the search returned no results. The search is now simpler, and the tool does the US check.
 - Posts from real hiring managers and team members do exist ("I'm hiring", "join my team"), but there are only a handful a week per role. Expect a few good posts a day, not dozens.
-- LinkedIn's page text does not include each post's link. The tool builds a steady key from the poster and the post text, so the same post is never added twice. The digest gives the poster's name and company so you can find the post.
+- LinkedIn's page text does not include each post's link. The tool builds a steady key from the poster and the post text, so the same post is never added twice. The Word document gives the poster's name and company so you can find the post.
 - Seniority matters: most posts were for Head or Director roles. The tool flags these so a mid-level student does not waste a message.
 
-A second live test searched for marketing coordinator, marketing associate and digital marketing coordinator, for an entry-level student. Of 11 posts, 6 were kept: one from a hiring manager, one from a group post, one from a team member, and three from company pages (no person to message). The other 5 were dropped for being outside the US or from a staffing recruiter. The company-page posts are kept because they are still real US jobs, but the digest says there is no one to message and to look for the recruiter or team lead.
+A second live test searched for marketing coordinator, marketing associate and digital marketing coordinator, for an entry-level student. Of 11 posts, 6 were kept: one from a hiring manager, one from a group post, one from a team member, and three from company pages (no person to message). The other 5 were dropped for being outside the US or from a staffing recruiter. The company-page posts are kept because they are still real US jobs, but the Word document says there is no one to message and to look for the recruiter or team lead.
 
 ## What you give it
 
@@ -65,7 +65,7 @@ Keep `profile.json`, `resume.txt` and `master.csv` in a private folder on your o
 
 ## Links: tracing each post back
 
-Every post in the digest and master sheet comes with clickable links, so the student can see where it came from and reach the person:
+Every post in the Word document and master sheet comes with clickable links, so the student can see where it came from and reach the person:
 
 - **Poster's LinkedIn profile:** the person to message.
 - **Job posting:** the "View job" link on the post, where the student applies.
@@ -113,7 +113,7 @@ rules/                     titles.json, rules.json, templates.json
 sample-data/               made-up profile, resume and posts
 tests/test_hiringscout.py  24 tests, including a check for private names
 .claude/skills/            the Claude skill (daily browser scan and writing rules)
-docs/                      example digest and master sheet, scheduled task prompt
+docs/                      example Word document and master sheet, scheduled task prompt
 ```
 
 ## About the author

@@ -29,42 +29,42 @@ def write(path, rows):
         w.writerows(rows)
 
 
-def links_line(r):
-    """Markdown links so the student can trace a post back and reach the person."""
+def link_parts(r):
+    """Clickable links so the student can trace a post back and reach the person."""
     parts = []
-    if r.get("poster_url"):
-        parts.append(f"[Poster's LinkedIn profile]({r['poster_url']})")
-    if r.get("job_url"):
-        parts.append(f"[Job posting]({r['job_url']})")
-    if r.get("post_url") and not r["post_url"].startswith("no-link:"):
-        parts.append(f"[The post]({r['post_url']})")
-    if r.get("search_url"):
-        parts.append(f"[Search where it appeared]({r['search_url']})")
-    return " · ".join(parts) if parts else "No link saved. Search LinkedIn for the poster's name and company."
+    for label, key in (("Poster's LinkedIn profile", "poster_url"), ("Job posting", "job_url"), ("The post", "post_url"), ("Search where it appeared", "search_url")):
+        v = r.get(key, "")
+        if v and not v.startswith("no-link:"):
+            parts += [(label, v), "  ·  "]
+    return parts[:-1] if parts else ["No link saved. Search LinkedIn for the poster's name and company."]
 
 
-def messages_rows(rows):
-    return [[r["poster_name"], r["poster_type"], r["role"], r["company"], r["poster_url"], r["job_url"], r["connection_note"], r["referral_pitch"]] for r in rows if r["connection_note"]]
-
-
-def digest(day, added, skipped, rules):
-    L = [f"# Hiring posts for {day}", "",
-         "Drafts only. Nothing is sent. Apply to the role first, then send the connection note. Send the referral pitch after they accept.", ""]
+def digest_docx(path, day, added, skipped, rules):
+    """The Word document a person reads and edits: each post, its links, and both drafted messages."""
+    from .docx_out import Doc
+    d = Doc()
+    d.heading(f"Hiring posts for {day}", 1)
+    d.para("Drafts only. Nothing is sent. Apply to the role first, then send the connection note. Send the referral pitch after they accept.", italic=True)
     rank = {"hiring_manager": 0, "team_member": 1, "recruiter": 2, "company_page": 3, "other": 4}
     for r in sorted(added, key=lambda r: (rank[r["poster_type"]], -int(r["fit"]))):
-        L += [f"## {r['role']}, {r['company'] or 'company not named'} (fit {r['fit']})", "",
-              f"{r['poster_name']}{', ' + r['poster_title'] if r['poster_title'] else ''} ({r['poster_type'].replace('_', ' ')}).", "", "Links: " + links_line(r), "",
-              f"Matches: {r['matched_skills'] or 'none found'}. Gaps: {r['gaps'] or 'none'}." + (f" Asks for {r['years_required']}+ years." if r["years_required"] else ""), ""]
+        d.heading(f"{r['role']}, {r['company'] or 'company not named'} (fit {r['fit']})", 2)
+        who = r["poster_name"] + (", " + r["poster_title"] if r["poster_title"] else "")
+        d.para([who + " (" + r["poster_type"].replace("_", " ") + ")"], bold=True)
+        d.para(["Links: "] + link_parts(r))
+        d.para(f"Matches: {r['matched_skills'] or 'none found'}. Gaps: {r['gaps'] or 'none'}." + (f" Asks for {r['years_required']}+ years." if r["years_required"] else ""))
         if r["us"] == "check":
-            L += ["Check the location is in the US before you apply.", ""]
+            d.para("Check the location is in the US before you apply.", italic=True)
         if r["check_problems"]:
-            L += ["**Fix before sending:** " + r["check_problems"], ""]
+            d.para("Fix before sending: " + r["check_problems"], bold=True, color="C00000")
         if r["poster_type"] == "company_page":
-            L += ["Company page post, so there is no person to message. Apply with the job link, then look for the recruiter or the team lead at the company on LinkedIn.", ""]
+            d.para("Company page post, so there is no person to message. Apply with the job link, then look for the recruiter or the team lead at the company on LinkedIn.", italic=True)
         elif r["connection_note"]:
-            L += ["Connection note:", "", "```text", r["connection_note"], "```", "", "After they accept:", "", "```text", r["referral_pitch"], "```", ""]
+            d.message("Connection note (send this first):", r["connection_note"])
+            d.message("After they accept (send this next):", r["referral_pitch"])
         else:
-            L += ["Fit is below the cutoff, so no message was drafted.", ""]
+            d.para("Fit is below the cutoff, so no message was drafted.", italic=True)
     if skipped:
-        L += ["## Skipped", ""] + [f"- {s['poster_name']} ({s['company']}): {s['reason']}" for s in skipped] + [""]
-    return "\n".join(L)
+        d.heading("Skipped", 2)
+        for sk in skipped:
+            d.para(f"{sk['poster_name']} ({sk['company'] or 'company not named'}): {sk['reason']}")
+    d.save(path)

@@ -137,7 +137,7 @@ class Pipeline(Base):
         with tempfile.TemporaryDirectory() as tmp:
             res = self.run_once(tmp)
             self.assertEqual(len(res["added"]), 3)
-            self.assertTrue(os.path.exists(os.path.join(tmp, "digest-2026-12-15.md")))
+            self.assertTrue(os.path.exists(os.path.join(tmp, "hiring-posts-2026-12-15.docx")))
             self.assertEqual(res["added"][0]["poster_type"], "hiring_manager")  # hiring manager ranks first
 
     def test_rerun_adds_nothing_and_keeps_student_edits(self):
@@ -150,19 +150,38 @@ class Pipeline(Base):
             self.assertEqual(res["added"], [])
             self.assertEqual(tracker.read(os.path.join(tmp, "master.csv"))[0]["status"], "connected")
 
-    def test_links_reach_the_sheet_digest_and_messages_file(self):
+    def test_links_reach_the_sheet_and_the_word_document(self):
+        import zipfile
+        from xml.etree import ElementTree as ET
         with tempfile.TemporaryDirectory() as tmp:
             self.run_once(tmp)
             rows = tracker.read(os.path.join(tmp, "master.csv"))
             self.assertTrue(all(r["poster_url"].startswith("https://linkedin.example/in/") for r in rows))
-            digest = read(os.path.join(tmp, "digest-2026-12-15.md"))
-            self.assertIn("[Poster's LinkedIn profile](https://linkedin.example/in/poster-001)", digest)
-            self.assertIn("[Job posting](https://linkedin.example/jobs/view/1001)", digest)
-            msgs = list(csv.DictReader(open(os.path.join(tmp, "messages-2026-12-15.csv"), encoding="utf-8")))
-            self.assertTrue(msgs and all(m["connection_note"] and m["referral_pitch"] for m in msgs))
+            path = os.path.join(tmp, "hiring-posts-2026-12-15.docx")
+            z = zipfile.ZipFile(path)
+            ET.fromstring(z.read("word/document.xml"))  # well-formed
+            text = z.read("word/document.xml").decode("utf-8")
+            rels = z.read("word/_rels/document.xml.rels").decode("utf-8")
+            self.assertIn("Connection note (send this first):", text)
+            self.assertIn("After they accept (send this next):", text)
+            self.assertIn("https://linkedin.example/in/poster-001", rels)
+            self.assertIn("https://linkedin.example/jobs/view/1001", rels)
+            self.assertFalse(os.path.exists(os.path.join(tmp, "digest-2026-12-15.md")))
+
+    def test_word_file_escapes_special_characters(self):
+        import zipfile
+        from xml.etree import ElementTree as ET
+        from hiringscout.docx_out import Doc
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Doc()
+            d.para(["R&D <lead> ", ("link", "https://x.example/a?b=1&c=2")])
+            d.save(os.path.join(tmp, "a.docx"))
+            z = zipfile.ZipFile(os.path.join(tmp, "a.docx"))
+            ET.fromstring(z.read("word/document.xml"))
+            ET.fromstring(z.read("word/_rels/document.xml.rels"))
 
     def test_missing_links_are_said_plainly(self):
-        self.assertIn("No link saved", tracker.links_line({"poster_url": "", "job_url": "", "search_url": "", "post_url": "no-link:x:1"}))
+        self.assertIn("No link saved", " ".join(tracker.link_parts({"poster_url": "", "job_url": "", "search_url": "", "post_url": "no-link:x:1"})))
 
     def test_daily_post_cap(self):
         with tempfile.TemporaryDirectory() as tmp:

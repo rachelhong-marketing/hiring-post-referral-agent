@@ -34,11 +34,11 @@ If a search page says "No results", move on. Do not loosen the query yourself an
    - `job_url`: the job posting link if the post has a "View job" card (it contains `/jobs/view/`). This is where the student applies.
    - `search_url`: the search page the post came from, so the student can open the same results again.
    - `post_url`: only if you can see the post's own link without clicking. Otherwise leave it blank. The tool makes a steady key. Tell the student they can open the post by clicking its time stamp (for example "2h") or the three-dot menu, then "Copy link to post".
-   Show these links in the digest as clickable links.
+   The Word document shows these as clickable links.
 If one post lists several roles, make one row per marketing or analytics role and put only that role's lines in `post_text`. If a post comes from a company page (no person), put the page name in both `poster_name` and `company` and leave `poster_title` blank.
 4. **Save** them to `posts-today.csv` (one header row, then one row per post). Stop when you reach the daily post cap.
-5. **Run the tool:** `python3 -m hiringscout process --posts posts-today.csv --profile profile.json --resume resume.txt --master master.csv --out digests`
-6. **Show the student the digest** (`digests/digest-<date>.md`). For each post: who posted, the role, the fit score, matches and gaps, and the two drafts.
+5. **Run the tool:** `python3 -m hiringscout process --posts posts-today.csv --profile profile.json --resume resume.txt --master master.csv --out output`
+6. **Show the student the Word document** (`output/hiring-posts-<date>.docx`). For each post: who posted, the role, the fit score, matches and gaps, and the two drafts.
 
 ## Writing and editing the drafts
 - Use only facts in `profile.json` and `resume.txt`. Never invent a number, title, employer, school or result. If a fact is missing, leave `[add: ...]`.
@@ -49,5 +49,5 @@ If one post lists several roles, make one row per marketing or analytics role an
 - Tell the student which posts are best: hiring manager first, then recruiter, then everyone else, and a higher fit score first.
 - Gaps are tools the post names that the student does not list. Say so plainly. Do not tell the student to claim a skill they do not have.
 
-## After the digest
+## After the Word document
 Remind the student: apply to the role first, then send the connection note, then the referral pitch only after they accept. They update `status`, `date_sent`, `replied` and `next_followup` in `master.csv`. The tool never overwrites those columns. Suggest a follow-up after 5 to 7 days if there is no reply, one time only.

@@ -42,11 +42,7 @@ def run(posts_path, profile_path, resume_path, master_path, out_dir, day, rules_
     master, added = tracker.merge(master, new_rows[:cap])
     tracker.write(master_path, master)
     os.makedirs(out_dir, exist_ok=True)
-    from . import exports
-    exports.write_csv(os.path.join(out_dir, f"messages-{day.isoformat()}.csv"),
-                      ["poster", "poster_type", "role", "company", "poster_profile_link", "job_link", "connection_note", "referral_pitch"], tracker.messages_rows(added))
-    with open(os.path.join(out_dir, f"digest-{day.isoformat()}.md"), "w", encoding="utf-8") as fh:
-        fh.write(tracker.digest(day.isoformat(), added, skipped, rules))
+    tracker.digest_docx(os.path.join(out_dir, f"hiring-posts-{day.isoformat()}.docx"), day.isoformat(), added, skipped, rules)
     return {"added": added, "skipped": skipped, "total": len(master)}
 
 
