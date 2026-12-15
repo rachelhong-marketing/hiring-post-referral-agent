@@ -2,7 +2,7 @@
 import csv
 import os
 
-COLUMNS = ["date_found", "post_url", "poster_name", "poster_title", "poster_type", "company", "role", "us", "years_required", "fit", "matched_skills", "gaps",
+COLUMNS = ["date_found", "post_url", "poster_url", "job_url", "search_url", "poster_name", "poster_title", "poster_type", "company", "role", "us", "years_required", "fit", "matched_skills", "gaps",
            "connection_note", "referral_pitch", "check_problems", "status", "date_sent", "replied", "next_followup", "notes"]
 KEEP = ["status", "date_sent", "replied", "next_followup", "notes"]
 
@@ -29,13 +29,31 @@ def write(path, rows):
         w.writerows(rows)
 
 
+def links_line(r):
+    """Markdown links so the student can trace a post back and reach the person."""
+    parts = []
+    if r.get("poster_url"):
+        parts.append(f"[Poster's LinkedIn profile]({r['poster_url']})")
+    if r.get("job_url"):
+        parts.append(f"[Job posting]({r['job_url']})")
+    if r.get("post_url") and not r["post_url"].startswith("no-link:"):
+        parts.append(f"[The post]({r['post_url']})")
+    if r.get("search_url"):
+        parts.append(f"[Search where it appeared]({r['search_url']})")
+    return " · ".join(parts) if parts else "No link saved. Search LinkedIn for the poster's name and company."
+
+
+def messages_rows(rows):
+    return [[r["poster_name"], r["poster_type"], r["role"], r["company"], r["poster_url"], r["job_url"], r["connection_note"], r["referral_pitch"]] for r in rows if r["connection_note"]]
+
+
 def digest(day, added, skipped, rules):
     L = [f"# Hiring posts for {day}", "",
          "Drafts only. Nothing is sent. Apply to the role first, then send the connection note. Send the referral pitch after they accept.", ""]
     rank = {"hiring_manager": 0, "team_member": 1, "recruiter": 2, "company_page": 3, "other": 4}
     for r in sorted(added, key=lambda r: (rank[r["poster_type"]], -int(r["fit"]))):
         L += [f"## {r['role']}, {r['company'] or 'company not named'} (fit {r['fit']})", "",
-              f"{r['poster_name']}{', ' + r['poster_title'] if r['poster_title'] else ''} ({r['poster_type'].replace('_', ' ')}). {r['post_url']}", "",
+              f"{r['poster_name']}{', ' + r['poster_title'] if r['poster_title'] else ''} ({r['poster_type'].replace('_', ' ')}).", "", "Links: " + links_line(r), "",
               f"Matches: {r['matched_skills'] or 'none found'}. Gaps: {r['gaps'] or 'none'}." + (f" Asks for {r['years_required']}+ years." if r["years_required"] else ""), ""]
         if r["us"] == "check":
             L += ["Check the location is in the US before you apply.", ""]

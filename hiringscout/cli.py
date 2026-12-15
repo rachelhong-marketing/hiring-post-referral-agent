@@ -30,7 +30,7 @@ def run(posts_path, profile_path, resume_path, master_path, out_dir, day, rules_
     for c in kept:
         s = match.score(c, prof, titles, rules)
         row = {**c, "date_found": day.isoformat(), "fit": s["fit"], "matched_skills": ", ".join(s["matched"]), "gaps": ", ".join(s["gaps"]),
-               "connection_note": "", "referral_pitch": "", "check_problems": "", "status": "new", "date_sent": "", "replied": "", "next_followup": "", "notes": ""}
+               "poster_url": c.get("poster_url", ""), "job_url": c.get("job_url", ""), "search_url": c.get("search_url", ""), "connection_note": "", "referral_pitch": "", "check_problems": "", "status": "new", "date_sent": "", "replied": "", "next_followup": "", "notes": ""}
         if s["fit"] >= rules["min_fit_to_draft"] and c["poster_type"] != "company_page":
             d = drafts.draft(c, prof, templates)
             row.update(d)
@@ -42,6 +42,9 @@ def run(posts_path, profile_path, resume_path, master_path, out_dir, day, rules_
     master, added = tracker.merge(master, new_rows[:cap])
     tracker.write(master_path, master)
     os.makedirs(out_dir, exist_ok=True)
+    from . import exports
+    exports.write_csv(os.path.join(out_dir, f"messages-{day.isoformat()}.csv"),
+                      ["poster", "poster_type", "role", "company", "poster_profile_link", "job_link", "connection_note", "referral_pitch"], tracker.messages_rows(added))
     with open(os.path.join(out_dir, f"digest-{day.isoformat()}.md"), "w", encoding="utf-8") as fh:
         fh.write(tracker.digest(day.isoformat(), added, skipped, rules))
     return {"added": added, "skipped": skipped, "total": len(master)}

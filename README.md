@@ -24,6 +24,10 @@ LinkedIn's terms ban bots and automated viewing, even on your own account. Heavy
 
 If you would rather not use LinkedIn this way, use the manual path: run the search links yourself, paste each post into the posts file, and run the same tool.
 
+## Where to find the messages
+
+After each run, the drafts are in three places in the output folder: `digest-<date>.md` (a readable page with each post, its links and both messages), `messages-<date>.csv` (just the messages, one row per post, easy to copy), and `master.csv` (the running sheet, in the `connection_note` and `referral_pitch` columns).
+
 ## What it does each day
 
 1. **Searches.** It writes five LinkedIn post searches from your target titles, such as ("I'm hiring" OR "join my team") with "demand generation", for the past week. It does not put "United States" in the search, because that returned no results in a live test. The US filter happens afterward. The list rotates so a week covers different roles.
@@ -33,7 +37,7 @@ If you would rather not use LinkedIn this way, use the manual path: run the sear
 5. **Drafts.** For each good fit it writes a connection note and, for after they accept, a short referral pitch. Every fact comes from your `profile.json`. A number that is not in your profile fails the check.
 6. **Tracks.** New posts go into one master sheet (a CSV that opens in Excel) and a daily digest. Hiring managers are listed first, then recruiters. Your status columns are never overwritten.
 
-Example: [daily digest](docs/example-digest.md), [master sheet](docs/example-master-sheet.csv).
+Example: [daily digest](docs/example-digest.md), [messages only](docs/example-messages.csv), [master sheet](docs/example-master-sheet.csv).
 
 ## What a live test showed
 
@@ -53,11 +57,22 @@ A second live test searched for marketing coordinator, marketing associate and d
 |---|---|
 | `profile.json` | Your name, years of experience, focus, target titles, skills, and three to five true achievements with your real numbers. Drafts use only this |
 | `resume.txt` | Your resume as plain text, used to match skills |
-| `posts-today.csv` | Written by the skill each day: post link, poster name and title, company, post text, date, location, repost or not |
+| `posts-today.csv` | Written by the skill each day: poster name and title, company, post text, date, location, repost or not, and the links (below) |
 | `master.csv` | Your running sheet. Created on the first run |
 | `rules/` | Your search terms (`titles.json`), limits and scoring (`rules.json`), and message templates (`templates.json`) |
 
 Keep `profile.json`, `resume.txt` and `master.csv` in a private folder on your own computer. Do not put them in a public repo.
+
+## Links: tracing each post back
+
+Every post in the digest and master sheet comes with clickable links, so the student can see where it came from and reach the person:
+
+- **Poster's LinkedIn profile:** the person to message.
+- **Job posting:** the "View job" link on the post, where the student applies.
+- **Search where it appeared:** reopens the same results.
+- **The post itself:** LinkedIn does not show a post's own link on the page. The student can click the post's time stamp (for example "2h"), or the three-dot menu and then "Copy link to post". The skill never clicks, so it saves the three links above instead.
+
+If you paste posts in by hand, always include the post link and the poster's profile link in the same row. A row with no links is flagged "No link saved".
 
 ## How the messages are written
 
@@ -96,7 +111,7 @@ python3 -m unittest discover -s tests
 hiringscout/               searches, posts, profile, match, drafts, tracker, cli
 rules/                     titles.json, rules.json, templates.json
 sample-data/               made-up profile, resume and posts
-tests/test_hiringscout.py  22 tests, including a check for private names
+tests/test_hiringscout.py  24 tests, including a check for private names
 .claude/skills/            the Claude skill (daily browser scan and writing rules)
 docs/                      example digest and master sheet, scheduled task prompt
 ```

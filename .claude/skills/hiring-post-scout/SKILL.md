@@ -27,8 +27,14 @@ LinkedIn's terms ban bots and automated viewing, even on your own account. Heavy
 2. **Open each link** in the visible Chrome window, one at a time. If the page's filters do not show "Posts" and the date window (the link settings can change), use the on-screen filters instead. Read the page text. Do not scroll more than a few screens.
 If a search page says "No results", move on. Do not loosen the query yourself and do not retry.
 3. **Pick only real hiring posts** written by a person at the hiring company: a recruiter, HR person or hiring manager saying they are hiring. Skip reposts, congratulations posts, job-seeker posts, and staffing agencies. For each one, record:
-   `post_url, poster_name, poster_title, company, post_text, post_date, location_text, is_repost`
-   Copy the text as shown. Never invent a field. If the poster's title or the location is not shown, leave it blank. LinkedIn's page text does not include the post's link, so leave `post_url` blank. The tool makes a steady key from the poster and the text.
+   `post_url, poster_name, poster_title, company, post_text, post_date, location_text, is_repost, poster_url, job_url, search_url`
+   Copy the text as shown. Never invent a field. If the poster's title or the location is not shown, leave it blank.
+   **Always save the links, so the student can trace each post back and reach the person.** LinkedIn does not show a post's own link on the page, so read the links inside each post's block (read-only, never click them):
+   - `poster_url`: the poster's LinkedIn profile link (it contains `/in/`), or the company page link (`/company/`).
+   - `job_url`: the job posting link if the post has a "View job" card (it contains `/jobs/view/`). This is where the student applies.
+   - `search_url`: the search page the post came from, so the student can open the same results again.
+   - `post_url`: only if you can see the post's own link without clicking. Otherwise leave it blank. The tool makes a steady key. Tell the student they can open the post by clicking its time stamp (for example "2h") or the three-dot menu, then "Copy link to post".
+   Show these links in the digest as clickable links.
 If one post lists several roles, make one row per marketing or analytics role and put only that role's lines in `post_text`. If a post comes from a company page (no person), put the page name in both `poster_name` and `company` and leave `poster_title` blank.
 4. **Save** them to `posts-today.csv` (one header row, then one row per post). Stop when you reach the daily post cap.
 5. **Run the tool:** `python3 -m hiringscout process --posts posts-today.csv --profile profile.json --resume resume.txt --master master.csv --out digests`

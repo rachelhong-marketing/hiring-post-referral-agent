@@ -10,6 +10,12 @@ from hiringscout import cli, drafts, match, posts, profile as P, searches, track
 from hiringscout.data import load_json  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
+
+
+def read(path):
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
+
 DATA = os.path.join(ROOT, "sample-data")
 RULES = os.path.join(ROOT, "rules")
 DAY = date(2026, 12, 15)
@@ -143,6 +149,20 @@ class Pipeline(Base):
             res = self.run_once(tmp)
             self.assertEqual(res["added"], [])
             self.assertEqual(tracker.read(os.path.join(tmp, "master.csv"))[0]["status"], "connected")
+
+    def test_links_reach_the_sheet_digest_and_messages_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.run_once(tmp)
+            rows = tracker.read(os.path.join(tmp, "master.csv"))
+            self.assertTrue(all(r["poster_url"].startswith("https://linkedin.example/in/") for r in rows))
+            digest = read(os.path.join(tmp, "digest-2026-12-15.md"))
+            self.assertIn("[Poster's LinkedIn profile](https://linkedin.example/in/poster-001)", digest)
+            self.assertIn("[Job posting](https://linkedin.example/jobs/view/1001)", digest)
+            msgs = list(csv.DictReader(open(os.path.join(tmp, "messages-2026-12-15.csv"), encoding="utf-8")))
+            self.assertTrue(msgs and all(m["connection_note"] and m["referral_pitch"] for m in msgs))
+
+    def test_missing_links_are_said_plainly(self):
+        self.assertIn("No link saved", tracker.links_line({"poster_url": "", "job_url": "", "search_url": "", "post_url": "no-link:x:1"}))
 
     def test_daily_post_cap(self):
         with tempfile.TemporaryDirectory() as tmp:
