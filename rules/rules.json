@@ -54,14 +54,10 @@
   "staffing",
   "on behalf of our client",
   "our client is",
-  "c2c",
-  "corp to corp",
-  "w2 only",
   "third party",
   "third-party",
   "i'm partnering with",
   "i am partnering with",
-  "hotlist",
   "search group",
   "with a major",
   "for a client",
@@ -283,7 +279,8 @@
   "team_member": 3,
   "recruiter": 2,
   "other": 0,
-  "company_page": 1
+  "company_page": 0.5,
+  "agency_recruiter": 1
  },
  "min_fit_to_draft": 40,
  "connection_note_max_chars": 200,
@@ -359,5 +356,13 @@
   "lead generation",
   "budget",
   "project management"
+ ],
+ "include_agencies": true,
+ "agency_spam_words": [
+  "c2c",
+  "corp to corp",
+  "w2 only",
+  "hotlist",
+  "1099"
  ]
 }

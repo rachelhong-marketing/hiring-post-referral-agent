@@ -80,13 +80,16 @@ def classify(row, rules, titles):
     """Return the post with a decision: keep or skip, and why."""
     text = row["post_text"]
     low = text.lower().replace("#", "")
+    is_agency = _has(rules["agency_words"], low) or _has(rules["agency_words"], f" {row['poster_title'].lower()} ") or _has(rules["agency_words"], f" {row['company'].lower()} ")
     out = {**row, "poster_type": poster_type(row["poster_title"], text, rules, row["poster_name"], row["company"]), "role": find_role(text, titles),
            "us": us_status(row["location_text"], text, rules), "years_required": years_required(text), "decision": "keep", "reason": ""}
     if (row.get("is_repost") or "").strip().lower() in ("yes", "true", "1"):
         out.update(decision="skip", reason="Repost. Use the original post")
     elif not _has(rules["hiring_phrases"], low):
         out.update(decision="skip", reason="Not a hiring post")
-    elif _has(rules["agency_words"], low) or _has(rules["agency_words"], f" {row['poster_title'].lower()} ") or _has(rules["agency_words"], f" {row['company'].lower()} "):
+    elif _has(rules.get("agency_spam_words", []), f" {low} "):
+        out.update(decision="skip", reason="Contract hotlist post (C2C, W2 only or 1099)")
+    elif is_agency and not rules.get("include_agencies", True):
         out.update(decision="skip", reason="Staffing agency or third party")
     elif out["us"] == "non-US":
         out.update(decision="skip", reason="Role is outside the US")
@@ -94,6 +97,8 @@ def classify(row, rules, titles):
         out.update(decision="skip", reason="Could not find the role")
     elif not _has(rules["role_words"], out["role"].lower()):
         out.update(decision="skip", reason=f"'{out['role']}' is not a marketing or analytics role")
+    if is_agency and out["decision"] == "keep" and out["poster_type"] != "company_page":
+        out["poster_type"] = "agency_recruiter"
     return out
 
 

@@ -45,7 +45,7 @@ def digest_docx(path, day, added, skipped, rules):
     d = Doc()
     d.heading(f"Hiring posts for {day}", 1)
     d.para("Drafts only. Nothing is sent. Apply to the role first, then send the connection note. Send the referral pitch after they accept.", italic=True)
-    rank = {"hiring_manager": 0, "team_member": 1, "recruiter": 2, "company_page": 3, "other": 4}
+    rank = {"hiring_manager": 0, "team_member": 1, "recruiter": 2, "agency_recruiter": 3, "company_page": 4, "other": 5}
     for r in sorted(added, key=lambda r: (rank[r["poster_type"]], -int(r["fit"]))):
         d.heading(f"{r['role']}, {r['company'] or 'company not named'} (fit {r['fit']})", 2)
         who = r["poster_name"] + (", " + r["poster_title"] if r["poster_title"] else "")
@@ -57,6 +57,8 @@ def digest_docx(path, day, added, skipped, rules):
             d.para("Check the location is in the US before you apply.", italic=True)
         if r["check_problems"]:
             d.para("Fix before sending: " + r["check_problems"], bold=True, color="C00000")
+        if r["poster_type"] == "agency_recruiter":
+            d.para("Agency or search recruiter. They hire for a client, so they cannot refer you inside the company. Ask which company it is before you send your resume, and apply directly if you can find the company's own job post.", italic=True)
         if r["poster_type"] == "company_page":
             d.para("Company page post, so there is no person to message. Apply with the job link, then look for the recruiter or the team lead at the company on LinkedIn.", italic=True)
         elif r["connection_note"]:

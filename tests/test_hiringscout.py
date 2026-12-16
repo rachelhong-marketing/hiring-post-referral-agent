@@ -62,7 +62,7 @@ class Classify(Base):
         self.assertEqual(self.posts["p002"]["poster_type"], "recruiter")
 
     def test_agency_non_us_non_hiring_and_repost_are_skipped(self):
-        self.assertIn("agency", self.posts["p004"]["reason"].lower())
+        self.assertIn("hotlist", self.posts["p004"]["reason"].lower())
         self.assertIn("outside the US", self.posts["p005"]["reason"])
         self.assertEqual(self.posts["p006"]["reason"], "Not a hiring post")
         self.assertIn("Repost", self.posts["p007"]["reason"])
@@ -77,9 +77,27 @@ class LiveFindings(Base):
         self.assertEqual(posts.us_status("", "Remote (US). HubSpot.", self.rules), "US")
         self.assertEqual(posts.us_status("", "Great team, great culture", self.rules), "check")
 
-    def test_recruiter_partnering_for_a_client_is_treated_as_an_agency(self):
-        row = dict(posts.read_posts(os.path.join(DATA, "posts-sample.csv"))[0], poster_title="Talent lead", post_text="WE'RE HIRING. I'm partnering with a global manufacturer to recruit a Digital Marketing Manager in Pennsylvania, USA")
-        self.assertEqual(posts.classify(row, self.rules, self.titles)["decision"], "skip")
+    def _agency_row(self):
+        return dict(posts.read_posts(os.path.join(DATA, "posts-sample.csv"))[0], poster_title="Talent lead", post_text="WE'RE HIRING. I'm partnering with a global manufacturer to recruit a Digital Marketing Manager in Pennsylvania, USA")
+
+    def test_agency_recruiter_post_is_kept_and_labeled(self):
+        out = posts.classify(self._agency_row(), self.rules, self.titles)
+        self.assertEqual((out["decision"], out["poster_type"]), ("keep", "agency_recruiter"))
+
+    def test_agency_posts_can_be_switched_off(self):
+        out = posts.classify(self._agency_row(), dict(self.rules, include_agencies=False), self.titles)
+        self.assertEqual((out["decision"], out["reason"]), ("skip", "Staffing agency or third party"))
+
+    def test_contract_hotlist_posts_are_always_skipped(self):
+        row = dict(self._agency_row(), post_text="WE'RE HIRING Digital Marketing Manager, Remote USA. C2C or W2 only, send resumes")
+        self.assertIn("hotlist", posts.classify(row, self.rules, self.titles)["reason"].lower())
+
+    def test_agency_recruiter_gets_a_draft_that_asks_for_the_company(self):
+        c = posts.classify(self._agency_row(), self.rules, self.titles)
+        d = drafts.draft(c, self.prof, self.templates)
+        self.assertIn("which company", d["referral_pitch"])
+        self.assertNotIn("I've applied", d["referral_pitch"])
+        self.assertEqual(drafts.check(d, self.prof, self.rules), [])
 
     def test_post_without_a_link_gets_a_steady_key(self):
         r = {"poster_name": "Gabriela A.", "post_text": "I'm hiring! Head of Revenue Marketing"}

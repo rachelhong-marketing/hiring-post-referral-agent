@@ -32,7 +32,7 @@ All later commands use the files in `my-data/`. Never put `my-data/` in a public
 1. **Get today's searches:** `python3 -m hiringscout searches --profile my-data/profile.json`. It prints up to twelve search links. They rotate, and the student's target titles come first.
 2. **Open each link** in the visible Chrome window, one at a time. If the page's filters do not show "Posts" and the date window (the link settings can change), use the on-screen filters instead. Read the page text. Do not scroll more than a few screens.
 If a search page says "No results", move on. Do not loosen the query yourself and do not retry.
-3. **Pick only real hiring posts** written by a person at the hiring company: a recruiter, HR person or hiring manager saying they are hiring. Skip reposts, congratulations posts, job-seeker posts, and staffing agencies. For each one, record:
+3. **Pick only real hiring posts** written by a person at the hiring company: a recruiter, HR person or hiring manager saying they are hiring. Agency and search recruiters are fine: save them, the tool labels them. Skip reposts, congratulations posts, job-seeker posts, and contract hotlist posts (C2C, W2 only). For each one, record:
    `post_url, poster_name, poster_title, company, post_text, post_date, location_text, is_repost, poster_profile_url, job_url`
    Copy the text as shown. Never invent a field. If the poster's title or the location is not shown, leave it blank.
    **Always save the links, so the student can trace each post back and reach the person.** LinkedIn does not show a post's own link on the page, so read the links inside each post's block (read-only, never click them):
