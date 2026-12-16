@@ -205,7 +205,7 @@ class Pipeline(Base):
     def test_daily_post_cap(self):
         with tempfile.TemporaryDirectory() as tmp:
             src = posts.read_posts(os.path.join(DATA, "posts-sample.csv"))
-            many = [dict(src[0], post_url=f"https://linkedin.example/posts/x{i}") for i in range(30)]
+            many = [dict(src[0], post_url=f"https://linkedin.example/posts/x{i}") for i in range(self.rules["daily"]["max_posts"] + 15)]
             path = os.path.join(tmp, "many.csv")
             with open(path, "w", encoding="utf-8", newline="") as fh:
                 w = csv.DictWriter(fh, fieldnames=list(src[0]))
