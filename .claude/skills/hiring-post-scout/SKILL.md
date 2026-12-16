@@ -17,13 +17,19 @@ LinkedIn's terms ban bots and automated viewing, even on your own account. Heavy
 - **Stop at any warning.** If LinkedIn shows a CAPTCHA, a "verify it's you" screen, a login request, an "unusual activity" notice or a rate-limit message, stop at once. Tell the student. Do not try to get past it and do not retry that day.
 - **No other sites' logins.** Never ask for or type a password.
 
-## Setup (once)
-1. The student fills in `profile.json` (name, years, focus, target titles, skills, three to five true achievements with their real numbers) and saves `resume.txt` (plain text). Both stay on their own computer. Never put either in a public repo.
-2. Check that Chrome is signed in to LinkedIn and the Claude in Chrome extension is connected.
-3. Set up the daily run (see the README for the scheduled-task prompt).
+## Setup (once): you do all of it, the student does not edit files
+If the project is not on the student's computer yet, download it for them: `git clone https://github.com/rachelhong-marketing/hiring-post-scout` into a folder of their choice, and work inside it. If git is missing, download the ZIP from the same page and unzip it. Check `python3 --version`; if Python 3 is missing, tell the student how to install it from python.org and wait.
+
+Then set up their private files in a folder called `my-data/` (it is git-ignored, and stays on their computer). If `my-data/profile.json` does not exist yet:
+1. **Ask the student, a few questions at a time, in plain language:** their name, how many years of experience, their focus (for example "B2B demand generation"), the job titles they want, their main skills, and three to five true achievements with the real numbers. Ask whether they want B2B, B2C or both.
+2. **Ask for their resume.** They can paste the text into the chat or give you the file path (PDF or Word is fine; read it and save it as plain text). Save it as `my-data/resume.txt`. If their achievements are already in the resume, offer to pull them out and ask the student to confirm each one. Never invent a fact or a number.
+3. **Write `my-data/profile.json`** in the format of `sample-data/profile.json`, and show the student the result in plain words to confirm. Put their target titles in `target_titles`. You do not need to edit `rules/titles.json`, because the student's target titles come first in every search.
+4. Check that Chrome is signed in to LinkedIn and the Claude in Chrome extension is connected. Offer the daily run (see `docs/scheduled-task-prompt.md`).
+
+All later commands use the files in `my-data/`. Never put `my-data/` in a public repo.
 
 ## Each day
-1. **Get today's searches:** `python3 -m hiringscout searches --profile profile.json`. It prints up to five search links. They rotate, and the student's target titles come first.
+1. **Get today's searches:** `python3 -m hiringscout searches --profile my-data/profile.json`. It prints up to five search links. They rotate, and the student's target titles come first.
 2. **Open each link** in the visible Chrome window, one at a time. If the page's filters do not show "Posts" and the date window (the link settings can change), use the on-screen filters instead. Read the page text. Do not scroll more than a few screens.
 If a search page says "No results", move on. Do not loosen the query yourself and do not retry.
 3. **Pick only real hiring posts** written by a person at the hiring company: a recruiter, HR person or hiring manager saying they are hiring. Skip reposts, congratulations posts, job-seeker posts, and staffing agencies. For each one, record:
@@ -35,12 +41,12 @@ If a search page says "No results", move on. Do not loosen the query yourself an
    - `post_url`: only if you can see the post's own link without clicking. Otherwise leave it blank, never type a placeholder. The tool keeps its own hidden ID for removing duplicates. Tell the student they can open the post by clicking its time stamp (for example "2h") or the three-dot menu, then "Copy link to post".
    The Word document shows these as clickable links.
 If one post lists several roles, make one row per marketing or analytics role and put only that role's lines in `post_text`. If a post comes from a company page (no person), put the page name in both `poster_name` and `company` and leave `poster_title` blank.
-4. **Save** them to `posts-today.csv` (one header row, then one row per post). Stop when you reach the daily post cap.
-5. **Run the tool:** `python3 -m hiringscout process --posts posts-today.csv --profile profile.json --resume resume.txt --master master.csv --out output`
-6. **Show the student the Word document** (`output/hiring-posts-<date>.docx`). For each post: who posted, the role, the fit score, matches and gaps, and the two drafts.
+4. **Save** them to `my-data/posts-today.csv` (one header row, then one row per post). Stop when you reach the daily post cap.
+5. **Run the tool:** `python3 -m hiringscout process --posts my-data/posts-today.csv --profile my-data/profile.json --resume my-data/resume.txt --master my-data/master.csv --out my-data/output`
+6. **Show the student the Word document** (`my-data/output/hiring-posts-<date>.docx`). For each post: who posted, the role, the fit score, matches and gaps, and the two drafts.
 
 ## Writing and editing the drafts
-- Use only facts in `profile.json` and `resume.txt`. Never invent a number, title, employer, school or result. If a fact is missing, leave `[add: ...]`.
+- Use only facts in `my-data/profile.json` and `my-data/resume.txt`. Never invent a number, title, employer, school or result. If a fact is missing, leave `[add: ...]`.
 - Fix every "Fix before sending" line before the student sends anything.
 - Keep the connection note under the limit in `rules/rules.json`. LinkedIn also limits how many notes a free account can send a month. Tell the student to check.
 - Say "apply first." The pitch says the student is applying, so it must be true.
@@ -49,4 +55,4 @@ If one post lists several roles, make one row per marketing or analytics role an
 - Gaps are tools the post names that the student does not list. Say so plainly. Do not tell the student to claim a skill they do not have.
 
 ## After the Word document
-Remind the student: apply to the role first, then send the connection note, then the referral pitch only after they accept. They update `status`, `date_sent`, `replied` and `next_followup` in `master.csv`. The tool never overwrites those columns. Suggest a follow-up after 5 to 7 days if there is no reply, one time only.
+Remind the student: apply to the role first, then send the connection note, then the referral pitch only after they accept. They update `status`, `date_sent`, `replied` and `next_followup` in `my-data/master.csv`. The tool never overwrites those columns. Suggest a follow-up after 5 to 7 days if there is no reply, one time only.

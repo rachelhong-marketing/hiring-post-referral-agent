@@ -87,12 +87,17 @@ If you paste posts in by hand, always include the post link and the poster's pro
 
 ## Set it up
 
-1. **Download it.** On this GitHub page, click the green **Code** button, then **Download ZIP**, and unzip it. (If you use Git, clone it instead.) You need Python 3 on your computer. There is nothing else to install for the tool itself.
-2. **Fill in your facts.** Copy `sample-data/profile.json` to a private folder and fill in your name, years of experience, focus, target titles, skills, and three to five true achievements with real numbers. Save your resume as `resume.txt` next to it.
-3. **Pick your roles.** Edit `rules/titles.json` so the search terms match the roles you want.
-4. **Get Claude ready.** Install Claude Code and the Claude in Chrome extension, and sign in to LinkedIn in Chrome.
-5. **Run it.** Open the unzipped folder in Claude Code and say "Run the hiring-post-scout skill" (`.claude/skills/hiring-post-scout/SKILL.md`). Claude explains the LinkedIn risk first and asks for your yes, then does the scan in your visible Chrome window and writes the Word document. You can also set up a daily run with the [scheduled task prompt](docs/scheduled-task-prompt.md). The computer must be on and Chrome signed in for the scheduled run to work.
-6. **Read, edit, send.** Open the Word document, check each draft, and send the ones you want yourself.
+You need two things first: [Claude Code](https://claude.com/claude-code) and the Claude in Chrome extension, with Chrome signed in to LinkedIn. Then:
+
+1. Open Claude Code in any folder.
+2. Say: **"Download github.com/rachelhong-marketing/hiring-post-scout and set it up for me."**
+3. Claude downloads the tool, then asks you a few questions (your experience, target roles, skills, achievements) and asks for your resume. It writes your private files for you. You do not edit anything.
+4. Claude explains the LinkedIn risk and asks for your yes, then runs the scan in your visible Chrome window and gives you a Word document.
+5. Read it, edit the drafts, and send the ones you want yourself.
+
+Your profile and resume stay in a `my-data/` folder on your own computer. It is git-ignored and never uploaded. To run it again later, open the folder in Claude Code and say "Run the hiring-post-scout skill." You can also set up a daily run with the [scheduled task prompt](docs/scheduled-task-prompt.md); the computer must be on and Chrome signed in.
+
+Prefer to do it by hand? Click the green **Code** button, choose **Download ZIP**, unzip it, copy `sample-data/profile.json` to `my-data/profile.json`, fill it in, and save your resume as `my-data/resume.txt`.
 
 ## Try it with the sample data
 
