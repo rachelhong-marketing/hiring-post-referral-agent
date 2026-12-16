@@ -18,7 +18,7 @@ LinkedIn's terms ban bots and automated viewing, even on your own account. Heavy
 - **No other sites' logins.** Never ask for or type a password.
 
 ## Setup (once): you do all of it, the student does not edit files
-If the project is not on the student's computer yet, download it for them: `git clone https://github.com/rachelhong-marketing/hiring-post-scout` into a folder of their choice, and work inside it. If git is missing, download the ZIP from the same page and unzip it. Check `python3 --version`; if Python 3 is missing, tell the student how to install it from python.org and wait.
+If the project is not on the student's computer yet, download it for them: `git clone` the GitHub address the student gave you (the repository named hiring-post-scout) into a folder of their choice, and work inside it. If git is missing, download the ZIP from the same page and unzip it. Check `python3 --version`; if Python 3 is missing, tell the student how to install it from python.org and wait.
 
 Then set up their private files in a folder called `my-data/` (it is git-ignored, and stays on their computer). If `my-data/profile.json` does not exist yet:
 1. **Ask the student, a few questions at a time, in plain language:** their name, how many years of experience, their focus (for example "B2B demand generation"), the job titles they want, their main skills, and three to five true achievements with the real numbers. Ask whether they want B2B, B2C or both.
