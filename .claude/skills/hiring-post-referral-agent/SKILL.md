@@ -33,12 +33,12 @@ All later commands use the files in `my-data/`. Never put `my-data/` in a public
 2. **Open each link** in the visible Chrome window, one at a time. If the page's filters do not show "Posts" and the date window (the link settings can change), use the on-screen filters instead. Read the page text. Do not scroll more than a few screens.
 If a search page says "No results", move on. Do not loosen the query yourself and do not retry.
 3. **Pick only real hiring posts** written by a person at the hiring company: a recruiter, HR person or hiring manager saying they are hiring. Agency and search recruiters are fine: save them, the tool labels them. Skip reposts, congratulations posts, job-seeker posts, and contract hotlist posts (C2C, W2 only). For each one, record:
-   `post_url, poster_name, poster_title, company, post_text, post_date, location_text, is_repost, poster_profile_url, job_url`
+   `poster_profile_url, job_url, poster_name, poster_title, company, post_text, post_date, location_text, is_repost` (the two links come first so the student sees them first). Add a `post_url` column at the end only if you can see at least one post's own link; otherwise leave the column out.
    Copy the text as shown. Never invent a field. If the poster's title or the location is not shown, leave it blank.
    **Always save the links, so the student can trace each post back and reach the person.** LinkedIn does not show a post's own link on the page, so read the links inside each post's block (read-only, never click them):
    - `poster_profile_url`: the poster's LinkedIn profile link (it contains `/in/`), or the company page link (`/company/`).
    - `job_url`: the job posting link if the post has a "View job" card (it contains `/jobs/view/`). This is where the student applies.
-   - `post_url`: only if you can see the post's own link without clicking. Otherwise leave it blank, never type a placeholder. The tool keeps its own hidden ID for removing duplicates. Tell the student they can open the post by clicking its time stamp (for example "2h") or the three-dot menu, then "Copy link to post".
+   - `post_url` (optional last column): only if you can see the post's own link without clicking. Otherwise leave the column out, never type a placeholder. The tool keeps its own hidden ID for removing duplicates. Tell the student they can open the post by clicking its time stamp (for example "2h") or the three-dot menu, then "Copy link to post".
    The Word document shows these as clickable links.
 If one post lists several roles, make one row per marketing or analytics role and put only that role's lines in `post_text`. If a post comes from a company page (no person), put the page name in both `poster_name` and `company` and leave `poster_title` blank.
 4. **Save** them to `my-data/posts-today.csv` (one header row, then one row per post). Stop when you reach the daily post cap.

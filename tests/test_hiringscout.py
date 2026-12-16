@@ -231,6 +231,20 @@ class Pipeline(Base):
                 w.writerows(many)
             self.assertEqual(len(self.run_once(tmp, path)["added"]), self.rules["daily"]["max_posts"])
 
+    def test_post_url_column_is_optional_and_dropped_from_the_master_when_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "p.csv")
+            src = posts.read_posts(os.path.join(DATA, "posts-sample.csv"))[:1]
+            cols = ["poster_profile_url", "job_url", "poster_name", "poster_title", "company", "post_text", "post_date", "location_text", "is_repost"]
+            with open(path, "w", newline="", encoding="utf-8") as fh:
+                w = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
+                w.writeheader()
+                w.writerows(src)
+            self.run_once(tmp, path)
+            header = open(os.path.join(tmp, "master.csv"), encoding="utf-8").readline().strip().split(",")
+            self.assertNotIn("post_url", header)
+            self.assertEqual(header[2:4], ["poster_profile_url", "job_url"])
+
     def test_missing_columns_stop_the_run(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "bad.csv")

@@ -2,12 +2,15 @@
 import csv
 import re
 
-REQUIRED = ["post_url", "poster_name", "poster_title", "company", "post_text", "post_date", "location_text", "is_repost"]
+REQUIRED = ["poster_name", "poster_title", "company", "post_text", "post_date", "location_text", "is_repost"]
 
 
 def read_posts(path):
     with open(path, encoding="utf-8-sig", newline="") as fh:
-        return list(csv.DictReader(fh))
+        rows = list(csv.DictReader(fh))
+    for r in rows:
+        r.setdefault("post_url", "")  # the column is optional: LinkedIn rarely shows a post's own link
+    return rows
 
 
 def check_input(rows):

@@ -2,7 +2,7 @@
 import csv
 import os
 
-COLUMNS = ["date_found", "poster_name", "poster_title", "who_they_are", "message_goal", "poster_type", "company", "role", "poster_profile_url", "job_url", "post_url", "fit", "us", "years_required", "matched_skills", "gaps",
+COLUMNS = ["date_found", "poster_name", "poster_profile_url", "job_url", "post_url", "poster_title", "who_they_are", "message_goal", "poster_type", "company", "role", "fit", "us", "years_required", "matched_skills", "gaps",
            "connection_note", "referral_pitch", "check_problems", "status", "date_sent", "replied", "next_followup", "notes", "post_id"]
 KEEP = ["status", "date_sent", "replied", "next_followup", "notes"]
 
@@ -24,7 +24,8 @@ def merge(master_rows, new_rows):
 def write(path, rows):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=COLUMNS, extrasaction="ignore")
+        cols = [c for c in COLUMNS if c != "post_url" or any((r.get("post_url") or "").strip() for r in rows)]
+        w = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
 
