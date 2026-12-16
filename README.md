@@ -16,8 +16,8 @@ LinkedIn's terms ban bots and automated viewing, even on your own account. Heavy
 |---|---|
 | Read-only: never sends, connects, comments, likes or applies | Always |
 | Runs in your own visible Chrome window, not a hidden browser | Always |
-| Searches a day | 5 |
-| Posts saved a day | 15 |
+| Searches a day | 12 (the most we recommend) |
+| Posts saved a day | 40 (the most we recommend) |
 | Pause between pages | 8 seconds |
 | Opens the poster's profile | Never |
 | Stops at any CAPTCHA, verification or warning | Always, and does not retry that day |
@@ -30,7 +30,7 @@ Each run writes one Word document, `hiring-posts-<date>.docx`, to the output fol
 
 ## What it does each day
 
-1. **Searches.** It writes five LinkedIn post searches from your target titles, such as ("I'm hiring" OR "join my team") with "demand generation", for the past week. It does not put "United States" in the search, because that returned no results in a live test. The US filter happens afterward. The list rotates so a week covers different roles.
+1. **Searches.** It writes up to twelve LinkedIn post searches from your target titles, such as ("I'm hiring" OR "join my team") with "demand generation", for the past week. It does not put "United States" in the search, because that returned no results in a live test. The US filter happens afterward. The list rotates so a week covers different roles.
 2. **Reads the posts.** The Claude skill opens each search in your visible Chrome window and saves the real hiring posts written by a recruiter, HR person or hiring manager.
 3. **Filters.** It drops reposts, posts that are not hiring posts, staffing agencies and recruiters hiring for an unnamed client, roles outside the US (it trusts the location field first), and roles that are not marketing or analytics. It labels each poster as hiring manager, team member, recruiter, company page or someone else, and flags senior roles the student may be too junior for.
 4. **Matches.** It scores each post against your resume out of 100: your skills and tools against the ones the post names (50 points), the role against your target titles (30), and the years the post asks for against yours (20). It lists the tools the post names that are not on your resume, as gaps.
@@ -131,3 +131,7 @@ docs/                      example Word document and master sheet, scheduled tas
 
 Built by Rachel Hong, a career coach and B2B marketing adviser. More at [Accelerator Consulting](https://acceleratorsconsulting.com).
 
+
+## Why the daily limits are 12 searches and 40 posts
+
+There is no technical limit in the tool. The limit is about your LinkedIn account. LinkedIn bans automated viewing and does not say what volume triggers a restriction, so these numbers are the most we recommend, not a guarantee. Raising them above this adds account risk for little gain, because real hiring-manager posts are few. Run it once a day, keep the 8-second pauses, and stop if LinkedIn shows any warning. You can change `max_searches` and `max_posts` in `rules/rules.json`.

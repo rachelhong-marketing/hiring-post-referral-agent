@@ -13,7 +13,7 @@ LinkedIn's terms ban bots and automated viewing, even on your own account. Heavy
 ## Hard limits (never go past them)
 - **Read-only.** Never send a message, connection request, comment, reaction or follow. Never click Connect, Message, Like, Apply or Follow.
 - **Visible window only.** Use the student's own Chrome window with the Claude in Chrome extension. No headless browser, no hidden tabs, no scripts that scroll or click fast.
-- **Volume.** At most `max_searches` searches (default 5) and `max_posts` posts (default 15) a day, from `rules/rules.json`. One search page at a time. Wait `pause_seconds_between_pages` seconds between pages. Do not open the poster's profile.
+- **Volume.** At most `max_searches` searches (default 12) and `max_posts` posts (default 40) a day, from `rules/rules.json`. One search page at a time. Wait `pause_seconds_between_pages` seconds between pages. Do not open the poster's profile.
 - **Stop at any warning.** If LinkedIn shows a CAPTCHA, a "verify it's you" screen, a login request, an "unusual activity" notice or a rate-limit message, stop at once. Tell the student. Do not try to get past it and do not retry that day.
 - **No other sites' logins.** Never ask for or type a password.
 
@@ -29,7 +29,7 @@ Then set up their private files in a folder called `my-data/` (it is git-ignored
 All later commands use the files in `my-data/`. Never put `my-data/` in a public repo.
 
 ## Each day
-1. **Get today's searches:** `python3 -m hiringscout searches --profile my-data/profile.json`. It prints up to five search links. They rotate, and the student's target titles come first.
+1. **Get today's searches:** `python3 -m hiringscout searches --profile my-data/profile.json`. It prints up to twelve search links. They rotate, and the student's target titles come first.
 2. **Open each link** in the visible Chrome window, one at a time. If the page's filters do not show "Posts" and the date window (the link settings can change), use the on-screen filters instead. Read the page text. Do not scroll more than a few screens.
 If a search page says "No results", move on. Do not loosen the query yourself and do not retry.
 3. **Pick only real hiring posts** written by a person at the hiring company: a recruiter, HR person or hiring manager saying they are hiring. Skip reposts, congratulations posts, job-seeker posts, and staffing agencies. For each one, record:

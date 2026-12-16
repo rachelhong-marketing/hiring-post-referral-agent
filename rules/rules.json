@@ -1,8 +1,8 @@
 {
  "note": "Every number here is a default. Change it to fit the student and the market.",
  "daily": {
-  "max_searches": 5,
-  "max_posts": 15,
+  "max_searches": 12,
+  "max_posts": 40,
   "pause_seconds_between_pages": 8,
   "window": "past-week"
  },
