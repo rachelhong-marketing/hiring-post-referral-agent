@@ -40,12 +40,14 @@ def link_parts(r):
     return parts[:-1] if parts else ["No link found. Search LinkedIn for the poster's name and company."]
 
 
-def digest_docx(path, day, added, skipped, rules):
+def digest_docx(path, day, added, skipped, rules, name=""):
     """The Word document a person reads and edits: each post, its links, and both drafted messages."""
     from .docx_out import Doc
     d = Doc()
     d.heading(f"Hiring posts for {day}", 1)
     d.para("Drafts only. Nothing is sent. Apply to the role first, then send the connection note. Send the referral pitch after they accept.", italic=True)
+    if name:
+        d.para(f"Every follow-up is signed with your real name from setup: {name}. Change it in my-data/profile.json if it is wrong.", italic=True)
     rank = {"hiring_manager": 0, "team_member": 1, "recruiter": 2, "agency_recruiter": 3, "company_page": 4, "other": 5}
     for r in sorted(added, key=lambda r: (rank[r["poster_type"]], -int(r["fit"]))):
         d.heading(f"{r['role']}, {r['company'] or 'company not named'} (fit {r['fit']})", 2)

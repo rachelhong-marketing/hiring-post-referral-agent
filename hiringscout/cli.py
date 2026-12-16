@@ -41,7 +41,7 @@ def run(posts_path, profile_path, resume_path, master_path, out_dir, day, rules_
     master, added = tracker.merge(master, new_rows[:cap])
     tracker.write(master_path, master)
     os.makedirs(out_dir, exist_ok=True)
-    tracker.digest_docx(os.path.join(out_dir, f"hiring-posts-{day.isoformat()}.docx"), day.isoformat(), added, skipped, rules)
+    tracker.digest_docx(os.path.join(out_dir, f"hiring-posts-{day.isoformat()}.docx"), day.isoformat(), added, skipped, rules, name=prof.get("name", ""))
     return {"added": added, "skipped": skipped, "total": len(master)}
 
 
