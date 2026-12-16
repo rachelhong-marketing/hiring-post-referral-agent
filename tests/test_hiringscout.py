@@ -231,6 +231,41 @@ class Pipeline(Base):
                 w.writerows(many)
             self.assertEqual(len(self.run_once(tmp, path)["added"]), self.rules["daily"]["max_posts"])
 
+    def test_logging_a_send_sets_a_follow_up_and_a_reply_clears_it(self):
+        from datetime import date
+        with tempfile.TemporaryDirectory() as tmp:
+            self.run_once(tmp)
+            master = os.path.join(tmp, "master.csv")
+            rows = tracker.read(master)
+            who = rows[0]["poster_name"]
+            tracker.log_event(rows, who, "sent", date(2026, 12, 16), self.rules, "sent the connection note")  # a Wednesday
+            self.assertEqual(rows[0]["next_followup"], "2026-12-23")  # five business days later
+            self.assertEqual(tracker.due(rows, date(2026, 12, 22)), [])
+            self.assertEqual(len(tracker.due(rows, date(2026, 12, 23))), 1)
+            tracker.log_event(rows, who, "replied", date(2026, 12, 18), self.rules, "wants a call Thursday")
+            self.assertEqual((rows[0]["status"], rows[0]["replied"], rows[0]["next_followup"]), ("replied", "2026-12-18", ""))
+            self.assertIn("wants a call Thursday", rows[0]["notes"])
+            self.assertEqual(tracker.due(rows, date(2026, 12, 30)), [])
+
+    def test_unknown_name_is_explained_not_guessed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.run_once(tmp)
+            rows = tracker.read(os.path.join(tmp, "master.csv"))
+            with self.assertRaises(SystemExit):
+                tracker.log_event(rows, "Nobody Here", "sent", DAY, self.rules)
+
+    def test_due_follow_ups_appear_in_the_next_report_and_logged_rows_survive_a_rerun(self):
+        from datetime import timedelta
+        with tempfile.TemporaryDirectory() as tmp:
+            self.run_once(tmp)
+            master = os.path.join(tmp, "master.csv")
+            rows = tracker.read(master)
+            tracker.log_event(rows, rows[0]["poster_name"], "sent", DAY, self.rules)
+            tracker.write(master, rows)
+            res = cli.run(os.path.join(DATA, "posts-sample.csv"), os.path.join(DATA, "profile.json"), os.path.join(DATA, "resume.txt"), master, tmp, DAY + timedelta(days=10))
+            self.assertEqual(len(res["due"]), 1)
+            self.assertEqual(tracker.read(master)[0]["status"], "sent")
+
     def test_post_url_column_is_optional_and_dropped_from_the_master_when_empty(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "p.csv")

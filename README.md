@@ -132,6 +132,18 @@ docs/                      example Word document and master sheet, scheduled tas
 Built by Rachel Hong, a career coach and B2B marketing adviser. More at [Accelerator Consulting](https://acceleratorsconsulting.com).
 
 
+## Tracking your outreach
+
+The master sheet has `status`, `date_sent`, `replied`, `next_followup` and `notes` for every person, and the tool never overwrites what is in them. You tell Claude what happened, in plain words, and it updates the sheet:
+
+- "I sent Cat the connection note": status `sent`, and a follow-up date five business days away.
+- "Cat replied, she wants a call Thursday": status `replied`, with your note, and the follow-up date is cleared.
+- "I nudged Tom", "Tom is interviewing me", "close that one".
+
+Each day's Word document opens with a **Follow-ups due** section: people you messaged who have not been marked as replied, and whose date has come. The wait is `followup_business_days` in `rules/rules.json` (default 5).
+
+The tool cannot see replies by itself. It never opens your LinkedIn messages or inbox, so you tell Claude when someone answers. It only edits your sheet.
+
 ## Agency and search recruiters
 
 Recruiters who hire for a client (staffing firms, executive search) are kept and labeled "Agency recruiter". Many real director-level roles come through them. They cannot refer you inside the company, so the draft is different: it asks which company the role is at, then offers your resume. The Word document also reminds you to look for the company's own job post.

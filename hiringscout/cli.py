@@ -41,8 +41,9 @@ def run(posts_path, profile_path, resume_path, master_path, out_dir, day, rules_
     master, added = tracker.merge(master, new_rows[:cap])
     tracker.write(master_path, master)
     os.makedirs(out_dir, exist_ok=True)
-    tracker.digest_docx(os.path.join(out_dir, f"hiring-posts-{day.isoformat()}.docx"), day.isoformat(), added, skipped, rules, name=prof.get("name", ""))
-    return {"added": added, "skipped": skipped, "total": len(master)}
+    due_rows = tracker.due(master, day)
+    tracker.digest_docx(os.path.join(out_dir, f"hiring-posts-{day.isoformat()}.docx"), day.isoformat(), added, skipped, rules, name=prof.get("name", ""), due_rows=due_rows)
+    return {"added": added, "skipped": skipped, "total": len(master), "due": due_rows}
 
 
 def main(argv=None):
@@ -60,8 +61,29 @@ def main(argv=None):
     r.add_argument("--out", required=True)
     r.add_argument("--date")
     r.add_argument("--rules", default=RULES)
+    lg = sub.add_parser("log", help="record that you sent a message, got a reply, and so on (the sheet only; nothing goes to LinkedIn)")
+    lg.add_argument("--master", required=True)
+    lg.add_argument("--who", required=True, help="the person's name as it appears in the sheet")
+    lg.add_argument("--event", required=True, choices=sorted(tracker.EVENTS))
+    lg.add_argument("--note", default="")
+    lg.add_argument("--date")
+    lg.add_argument("--rules", default=RULES)
+    du = sub.add_parser("due", help="list people whose follow-up date has come")
+    du.add_argument("--master", required=True)
+    du.add_argument("--date")
     a = ap.parse_args(argv)
     day = date.fromisoformat(a.date) if a.date else date.today()
+    if a.cmd == "log":
+        rules = load_json(os.path.join(a.rules, "rules.json"))
+        rows = tracker.read(a.master)
+        r = tracker.log_event(rows, a.who, a.event, day, rules, a.note)
+        tracker.write(a.master, rows)
+        print(f"{r['poster_name']}: {r['status']}" + (f", follow up on {r['next_followup']}" if r["next_followup"] else ""))
+        return
+    if a.cmd == "due":
+        for r in tracker.due(tracker.read(a.master), day):
+            print(f"{r['poster_name']}\t{r['company']}\t{r['role']}\tsent {r['date_sent']}\tdue {r['next_followup']}")
+        return
     if a.cmd == "searches":
         rules, titles = (load_json(os.path.join(a.rules, f)) for f in ("rules.json", "titles.json"))
         prof = load_json(a.profile) if a.profile else None

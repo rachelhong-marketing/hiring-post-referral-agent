@@ -28,6 +28,14 @@ Then set up their private files in a folder called `my-data/` (it is git-ignored
 
 All later commands use the files in `my-data/`. Never put `my-data/` in a public repo.
 
+## Tracking outreach (sheet only, never LinkedIn)
+The student tells you what happened, and you record it. Never open LinkedIn messages or the inbox to look for replies, and never contact anyone.
+- "I sent Cat the connection note" or "I sent Tom my follow-up": `python3 -m hiringscout log --master my-data/master.csv --who "Cat Paterson" --event sent --note "sent the connection note"`. It sets a follow-up date five business days out.
+- "Cat replied, she wants a call Thursday": `--event replied --note "wants a call Thursday"`. This clears the follow-up date.
+- "I nudged Tom": `--event nudged`. "Tom had an interview with me": `--event interview`. "That one is closed": `--event closed`.
+- If the name matches no one or more than one person, the tool says so. Ask the student which one.
+- At the start of each day, run `python3 -m hiringscout due --master my-data/master.csv` and tell the student who is due for a nudge. The daily Word document also has a "Follow-ups due" section.
+
 ## Each day
 1. **Get today's searches:** `python3 -m hiringscout searches --profile my-data/profile.json`. It prints up to twelve search links. They rotate, and the student's target titles come first.
 2. **Open each link** in the visible Chrome window, one at a time. If the page's filters do not show "Posts" and the date window (the link settings can change), use the on-screen filters instead. Read the page text. Do not scroll more than a few screens.
