@@ -87,10 +87,12 @@ If you paste posts in by hand, always include the post link and the poster's pro
 
 ## Set it up
 
-1. Copy `sample-data/profile.json` to a private folder and fill in your real facts. Save your resume as `resume.txt` next to it.
-2. Edit `rules/titles.json` so the search terms match the roles you want.
-3. Install Claude with the Claude in Chrome extension, and sign in to LinkedIn in Chrome.
-4. Ask Claude to run the **hiring-post-scout** skill (`.claude/skills/hiring-post-scout/SKILL.md`), or set up the daily run with the [scheduled task prompt](docs/scheduled-task-prompt.md). The computer must be on and Chrome signed in for the scheduled run to work.
+1. **Download it.** On this GitHub page, click the green **Code** button, then **Download ZIP**, and unzip it. (If you use Git, clone it instead.) You need Python 3 on your computer. There is nothing else to install for the tool itself.
+2. **Fill in your facts.** Copy `sample-data/profile.json` to a private folder and fill in your name, years of experience, focus, target titles, skills, and three to five true achievements with real numbers. Save your resume as `resume.txt` next to it.
+3. **Pick your roles.** Edit `rules/titles.json` so the search terms match the roles you want.
+4. **Get Claude ready.** Install Claude Code and the Claude in Chrome extension, and sign in to LinkedIn in Chrome.
+5. **Run it.** Open the unzipped folder in Claude Code and say "Run the hiring-post-scout skill" (`.claude/skills/hiring-post-scout/SKILL.md`). Claude explains the LinkedIn risk first and asks for your yes, then does the scan in your visible Chrome window and writes the Word document. You can also set up a daily run with the [scheduled task prompt](docs/scheduled-task-prompt.md). The computer must be on and Chrome signed in for the scheduled run to work.
+6. **Read, edit, send.** Open the Word document, check each draft, and send the ones you want yourself.
 
 ## Try it with the sample data
 
