@@ -24,6 +24,8 @@ def poster_type(title, text, rules, name="", company=""):
     if not (title or "").strip() and name.strip() and name.strip().lower() == (company or "").strip().lower():
         return "company_page"
     t = f" {(title or '').lower()} "
+    if _has(["i'm a hiring manager", "i am a hiring manager"], (text or "").lower().replace("’", "'")):
+        return "hiring_manager"
     if _has(rules["recruiter_words"], t):
         return "recruiter"
     if _has(rules["manager_words"], t):
@@ -50,7 +52,7 @@ def us_status(location, text, rules):
     return "check"
 
 
-ROLE_RE = re.compile(r"(?:hiring|looking for|seeking)[!:,]?\s+(?:for\s+)?(?:a|an|the|our)?\s*([A-Z][\w &/,\-]{3,70}?)(?:\s+(?:to|at|in|for|who)\b|[.!\n:(]|$)")
+ROLE_RE = re.compile(r"(?:[Hh]iring|[Ll]ooking for|[Ss]eeking)\s*[!:,|]*\s+(?:for\s+)?(?:a|an|the|our)?\s*([A-Z][\w &/,\-]{3,70}?)(?:\s+(?:to|at|in|for|who)\b|\s\||[.!\n:(]|$)")
 OF_RE = re.compile(r"\b((?:Head|Director|VP|Vice President|Senior Director|Senior Manager|Manager)\s+of\s+[A-Z][\w &/]{2,40}?)(?=\s+(?:at|and|to|in|for)\b|[.,!\n]|$)")
 TITLE_RE = re.compile(r"\b((?:[A-Z&][\w&/\-]*\s){1,5}(?:Manager|Director|Specialist|Analyst|Coordinator|Associate|Lead|Engineer))\b")
 

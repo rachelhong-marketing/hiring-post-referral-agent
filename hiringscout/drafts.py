@@ -18,7 +18,7 @@ def best_proof(post, p, n=1):
 def draft(post, p, templates):
     first = (post["poster_name"].split() or ["there"])[0]
     pt = post["poster_type"]
-    f = _Fill(first=first, role=post["role"], company=post["company"] or "[add: company]", years=p.get("years", "[add: years]"), focus=p.get("focus", "[add: focus]"), name=p.get("name", "[add: name]"),
+    f = _Fill(first=first, role=post["role"], company=(post["company"] or "[add: company]").rstrip(".") if (post["company"] or "").lower().endswith(("corp.", "inc.", "co.", "ltd.", "llc.")) else (post["company"] or "[add: company]"), years=p.get("years", "[add: years]"), focus=p.get("focus", "[add: focus]"), name=p.get("name", "[add: name]"),
               proof=" ".join(best_proof(post, p)))
     note = templates["connection_note"][pt].format_map(f)
     if len(note) > 200:  # fall back to the short form when the company or role name is long

@@ -239,6 +239,23 @@ class Hygiene(unittest.TestCase):
         for r in posts.read_posts(os.path.join(DATA, "posts-sample.csv")):
             self.assertIn("linkedin.example", r["post_url"])
 
+class LiveTestFixes(unittest.TestCase):
+    """Cases found in a live scan for director-level demand generation roles."""
+    def setUp(self):
+        self.rules = json.load(open(os.path.join(ROOT, "rules", "rules.json")))
+        self.titles = json.load(open(os.path.join(ROOT, "rules", "titles.json")))
+
+    def test_role_after_a_pipe(self):
+        self.assertEqual(posts.find_role("We're Hiring | Global Director, Demand Generation | United States at Acme", self.titles), "Global Director, Demand Generation")
+
+    def test_currently_hiring_counts(self):
+        row = dict(post_url="", poster_name="A", poster_title="Recruiter", company="X", post_text="I'm currently hiring for Head of Demand Generation. Remote (US)",
+                   post_date="", location_text="", is_repost="no")
+        self.assertEqual(posts.classify(row, self.rules, self.titles)["decision"], "keep")
+
+    def test_self_described_hiring_manager(self):
+        self.assertEqual(posts.poster_type("Marketing Leader, Talent Acquisition", "I'm a hiring manager who sources for all my candidates.", self.rules), "hiring_manager")
+
 
 if __name__ == "__main__":
     unittest.main()
