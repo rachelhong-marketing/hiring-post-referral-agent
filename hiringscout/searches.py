@@ -30,11 +30,20 @@ def todays(titles, rules, day_ordinal, profile=None):
     want = [t.lower() for t in (profile or {}).get("target_titles", [])]
     exact = [q for q in qs if q["term"].lower() in want]
     close = [q for q in qs if q not in exact and any(w in q["term"].lower() for w in want)]
-    first = exact + close
+    # Target titles that are not in the term list still get their own search (for example "director of demand generation").
+    known = {q["term"].lower() for q in qs}
+    phrases = rules["search_phrases"]
+    custom = [{"group": "target", "term": t, "query": f'({" OR ".join(phrases)}) "{t}"'}
+              for t in (profile or {}).get("target_titles", []) if t.lower() not in known]
+    first = custom + exact + close
     rest = [q for q in qs if q not in first]
+    senior = any(w in t for t in want for w in rules.get("senior_words", []))
+    if senior:  # a director should not be sent to coordinator and assistant posts
+        junior = ("coordinator", "assistant", "associate", "specialist")
+        rest = [q for q in rest if not any(j in q["term"].lower() for j in junior)]
     start = (day_ordinal * n) % max(len(rest), 1) if rest else 0
     rot = (rest[start:] + rest[:start]) if rest else []
-    picked = (first[:3] + rot)[:n]
+    picked = (custom + exact + close[:3] + rot)[:n]
     for p in picked:
         p["url"] = url(p["query"], rules["daily"].get("window", "past-week"))
     return picked
