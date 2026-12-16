@@ -1,4 +1,4 @@
-# Hiring Post Scout
+# Hiring Post Referral Agent
 
 Find the people who are hiring right now, and write a short, honest first message to each one.
 
@@ -95,7 +95,7 @@ You need two things first: [Claude Code](https://claude.com/claude-code) and the
 4. Claude explains the LinkedIn risk and asks for your yes, then runs the scan in your visible Chrome window and gives you a Word document.
 5. Read it, edit the drafts, and send the ones you want yourself.
 
-Your profile and resume stay in a `my-data/` folder on your own computer. It is git-ignored and never uploaded. To run it again later, open the folder in Claude Code and say "Run the hiring-post-scout skill." You can also set up a daily run with the [scheduled task prompt](docs/scheduled-task-prompt.md); the computer must be on and Chrome signed in.
+Your profile and resume stay in a `my-data/` folder on your own computer. It is git-ignored and never uploaded. To run it again later, open the folder in Claude Code and say "Run the hiring-post-referral-agent skill." You can also set up a daily run with the [scheduled task prompt](docs/scheduled-task-prompt.md); the computer must be on and Chrome signed in.
 
 Prefer to do it by hand? Click the green **Code** button, choose **Download ZIP**, unzip it, copy `sample-data/profile.json` to `my-data/profile.json`, fill it in, and save your resume as `my-data/resume.txt`.
 
