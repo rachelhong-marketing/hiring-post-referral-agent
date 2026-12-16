@@ -90,7 +90,7 @@ If you paste posts in by hand, always include the post link and the poster's pro
 You need two things first: [Claude Code](https://claude.com/claude-code) and the Claude in Chrome extension, with Chrome signed in to LinkedIn. Then:
 
 1. Open Claude Code in any folder.
-2. Say: **"Download github.com/rachelhong-marketing/hiring-post-scout and set it up for me."**
+2. Say: **"Download github.com/rachelhong-marketing/hiring-post-referral-agent and set it up for me."**
 3. Claude downloads the tool, then asks you a few questions (your experience, target roles, skills, achievements) and asks for your resume. It writes your private files for you. You do not edit anything.
 4. Claude explains the LinkedIn risk and asks for your yes, then runs the scan in your visible Chrome window and gives you a Word document.
 5. Read it, edit the drafts, and send the ones you want yourself.
